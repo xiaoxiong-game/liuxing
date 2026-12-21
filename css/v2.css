@@ -1,4 +1,3 @@
-/* 《冬夜流星》第二版 · 可玩版本样式 */
 :root{--ink:#1f2329;--mut:#7a8089;--line:#e4e6ea;--bg:#f5f6f8;--acc:#3d6b8e;--kw:#b5541b}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0f1724;color:var(--ink);font:15px/1.75 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -11,11 +10,8 @@ html,body{margin:0;height:100%;background:#0f1724;color:var(--ink);font:15px/1.7
 a.lk{color:#2b6cb0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 b.kw{color:var(--kw);cursor:copy;border-bottom:1px dashed rgba(181,84,27,.45)}
 b.kw:hover{background:#fff1e6}
-
-/* 开场 */
 .intro{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;text-align:center;color:#dfe6ef;background:radial-gradient(ellipse at 50% 30%,#1d2c44 0%,#0b111c 70%);padding:24px}
 .intro h1{font-size:44px;letter-spacing:12px;margin:10px 0 22px;font-weight:600;color:#fff}
-/* V2.20 开场：整页一起出来（晚报标题、三人群小卡片、叙述、加粗问话）；比屏幕高时能往下翻，顶上不会被切掉 */
 .intro-in{margin:auto 0;display:flex;flex-direction:column;align-items:center;width:100%}
 .intro-clip{width:520px;max-width:100%;margin:0 auto 16px;text-align:left;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);padding:8px 2px;box-sizing:border-box}
 .intro-clip .src{font-size:11.5px;color:#8fa6c4;letter-spacing:2px}
@@ -32,9 +28,7 @@ b.kw:hover{background:#fff1e6}
 .intro p{margin:6px 0;max-width:560px;color:#c8d3e0}
 .intro .btn{margin-top:26px;padding:10px 30px;font-size:16px}
 .intro .meteor{width:220px;height:2px;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.55) 22%,transparent 100%);transform:rotate(-24deg);margin-bottom:30px;box-shadow:0 0 12px #9cc3ff;animation:met 3.2s ease-in-out infinite}
-@keyframes met{0%{opacity:0;transform:translate(80px,-36px) rotate(-24deg)}30%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-80px,36px) rotate(-24deg)}}   /* V2.20f：亮头在左下端，沿斜线往左下落（原来亮头在右上、往右平移，看着像往上飞） */
-
-/* 桌面 */
+@keyframes met{0%{opacity:0;transform:translate(80px,-36px) rotate(-24deg)}30%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-80px,36px) rotate(-24deg)}}   
 .v2-desk{position:relative;height:100%;background:linear-gradient(160deg,#20344f 0%,#14233a 55%,#0d1828 100%);overflow:hidden}
 .v2-desk:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 22%,rgba(156,195,255,.18),transparent 40%)}
 .v2-icons{position:relative;display:flex;flex-direction:column;flex-wrap:wrap;gap:14px;padding:24px;height:calc(100% - 48px);align-content:flex-start}
@@ -55,8 +49,6 @@ b.kw:hover{background:#fff1e6}
 .v2-task .tclock{margin-left:auto;text-align:right;font-size:13px;line-height:1.3}
 .v2-task .tclock small{display:block;font-size:11px;color:#9fb2c8}
 .v2-task .tbtn{cursor:pointer;font-size:18px;opacity:.6}.v2-task .tbtn:hover{opacity:1}
-
-/* 窗口 */
 .v2-win{position:absolute;inset:18px 18px 18px 18px;max-width:1180px;margin:0 auto;background:#fff;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.45)}
 #app{position:relative;background:linear-gradient(160deg,#20344f 0%,#14233a 55%,#0d1828 100%)}
 .v2-wbar{display:flex;align-items:center;gap:6px;height:38px;padding:0 8px;background:#eef1f5;border-bottom:1px solid var(--line);flex:none}
@@ -82,19 +74,14 @@ b.kw:hover{background:#fff1e6}
 .lockbox input,.form input{border:1px solid #cfd5dc;border-radius:6px;padding:8px 10px;font-size:14px;outline:none}
 .lockbox input:focus,.form input:focus{border-color:var(--acc)}
 .lockbox .btn{align-self:flex-start}
-
-/* 登录页 */
 .login{max-width:380px;margin:50px auto;padding:28px 30px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(20,30,50,.06);background:#fff}
 .login h2{margin:0 0 14px;font-size:20px}
 .login .form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .login>input{display:block;width:100%;margin:6px 0;border:1px solid #e1e4e8;border-radius:6px;padding:8px 10px;background:#f6f7f9;color:#666}
 .remember{border:1px solid #cfe0f2;background:#f1f7fd;border-radius:8px;padding:10px 12px;cursor:pointer;margin:8px 0}
 .remember:hover{background:#e5f0fb}
-
 .login.jwl{border-top:4px solid #1d4e89}
 .login.csl,.login.cbl{border-top:4px solid #7b9e89}
-
-/* 搜索（DeepSeek Harness） */
 .pg-search{max-width:none;padding:0}
 .ds{display:flex;min-height:100%}
 .ds-side{width:220px;flex:none;background:#f3f4f8;border-right:1px solid var(--line);padding:16px 10px}
@@ -111,8 +98,6 @@ b.kw:hover{background:#fff1e6}
 .rcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff}
 .rcard:hover{border-color:#9cb7d8;box-shadow:0 4px 14px rgba(30,60,100,.08)}
 .rcard .rt{color:#1a0dab;font-size:16px}.rcard .ru{color:#188038;font-size:12.5px}.rcard .rs{color:#555;font-size:13.5px}
-
-/* 微信、钉钉 */
 .pg-wechat,.pg-ding{max-width:760px;background:#f5f5f5;min-height:100%;padding:0 0 30px}
 .sh-wx,.sh-ding{position:sticky;top:0;background:#ededed;border-bottom:1px solid #ddd;padding:10px 18px;font-size:15px;z-index:2}
 .sh-ding{background:#f3f7ff}
@@ -136,8 +121,6 @@ b.kw:hover{background:#fff1e6}
 .cmsg.me .cbub{background:#95ec69}
 .cline{font-size:13.5px;color:#666;margin:6px 0;padding:0 6px}
 .pg-ding .cmsg.me .cbub{background:#d4e6ff}
-
-/* 小程序／报警 */
 .pg-mini,.pg-report{max-width:520px;background:#f4f6f9;min-height:100%;padding:0 0 30px}
 .mini{padding:16px}
 .mini-h{background:#1d4e89;color:#fff;margin:-16px -16px 16px;padding:14px 16px;font-size:16px}
@@ -151,8 +134,6 @@ b.kw:hover{background:#fff1e6}
 .rep-q{font-weight:600}
 .chk{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
 .pg-report .login,.pg-mini .login{margin:20px auto;border-top:4px solid #1d4e89}
-
-/* 网页主题 */
 .sh{display:flex;align-items:baseline;gap:12px;padding:14px 0 10px;border-bottom:2px solid var(--line);margin-bottom:6px}
 .sh b{font-size:19px}.sh span{color:var(--mut);font-size:12px;letter-spacing:1px}
 .sh-news{border-bottom:3px double #333}.sh-news b{font-family:"Songti SC","SimSun",serif;font-size:26px;color:#9b1c1c}
@@ -190,10 +171,8 @@ b.kw:hover{background:#fff1e6}
 .edu-row span{flex:1}.edu-row i{color:var(--mut);font-style:normal}
 .edu-row.off{cursor:default;color:#999}
 .pg-qc{max-width:none;padding:0}
-
 .qc-top{background:#1f3b57;color:#dbe7f3;padding:10px 20px;font-size:13px}
 .qc-top b{color:#fff;font-size:16px;margin-right:6px}
-
 .pg-qc .ptitle,.pg-qc .doc,.pg-qc .v2-links,.pg-qc .lockbox,.pg-qc .v2-switch{max-width:900px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
 .pg-qc .doc{font-family:"Songti SC","SimSun",serif;font-size:15px}
 .qc-tbl{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
@@ -210,23 +189,17 @@ b.kw:hover{background:#fff1e6}
 .edge-h.off{cursor:default;color:#888}
 .edge-h .et{flex:1}.edge-h .eu{color:#188038;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edge-h .ed{color:var(--mut)}
 .wbs{padding:16px 0}
-
-/* 结局 */
 .ending{min-height:100%;max-width:760px;margin:0 auto;padding:60px 28px;color:#e7edf4}
 #app>.ending{background:radial-gradient(ellipse at 50% 0%,#1d2c44 0%,#0b111c 70%);max-width:none;padding:76px calc(50% - 330px) 90px}
 .ending h1{font-size:30px;letter-spacing:.12em;margin:12px 0 40px;font-weight:600;color:#fff}
 .end-tag{color:#8fb3e6;letter-spacing:4px;font-size:13px}
-/* V2.20 结局排版：每句单独成段、换场多空一块；警情通报单独一个框。V2.20d 用户定：正文 16px、行距 2.1，通报框 15px */
 .ending .end-body p{font-size:16px;line-height:2.1;letter-spacing:.02em;color:#d6dee8;margin:0 0 1em}
 .ending .end-gap{height:1.5em}
 .ending .end-notice{margin:.2em 0 1.6em;padding:16px 22px 14px;border-left:3px solid rgba(156,195,255,.55);background:rgba(255,255,255,.045);border-radius:0 6px 6px 0}
 .ending .end-notice .nt{font-size:12.5px;letter-spacing:4px;color:#9cc3ff;margin-bottom:8px}
 .ending .end-body .end-notice p{font-size:15px;line-height:2;color:#bccada;margin:0}
-/* V2.20b：最后一句和正文段落一样排（不居中、不放大），流星照旧从它上面划过 */
 .ending p{color:#d3dbe5;margin:0 0 14px}
 .end-btns{margin-top:30px;display:flex;gap:12px}
-
-/* 微信、钉钉（左：图标栏＋会话列表；右：聊天） */
 .th-wxshell .v2-wbody{overflow:hidden}
 .pg-wxshell{max-width:none;padding:0;height:100%}
 .wx{display:flex;height:100%;background:#fff;font-size:14px}
@@ -238,7 +211,7 @@ b.kw:hover{background:#fff1e6}
 .wx-search{margin:14px 12px 8px;background:#e9e9e9;border-radius:5px;padding:5px 10px;color:#999;font-size:13px}
 .wx-item{display:flex;gap:10px;align-items:center;padding:11px 12px;cursor:pointer;position:relative}
 .wx-item:hover{background:#ececec}.wx-item.on{background:#dedede}
-.wx-item.pin{background:#ebebeb}.wx-item.pin:hover{background:#e3e3e3}.wx-item.pin.on{background:#dedede}   /* V2.21z：澜城公安置顶 */
+.wx-item.pin{background:#ebebeb}.wx-item.pin:hover{background:#e3e3e3}.wx-item.pin.on{background:#dedede}   
 .wx-av{width:40px;height:40px;border-radius:5px;color:#fff;text-align:center;line-height:40px;font-weight:600;flex:none;font-size:16px}
 .wx-it{flex:1;min-width:0}
 .wx-r1{display:flex;justify-content:space-between;gap:6px}.wx-r1 b{font-weight:500;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wx-r1 i{font-style:normal;color:#aaa;font-size:12px;flex:none}
@@ -271,7 +244,6 @@ b.kw:hover{background:#fff1e6}
 .wx-body .v2-links{margin:10px 12px}
 .mini-in{background:#f4f6f9}
 .mini-in .mini{max-width:520px;margin:0 auto}
-/* 朋友圈 */
 .wx-body.mj{background:#fff;padding:0}
 .mj-cover{height:200px;background:linear-gradient(180deg,#5b6f8c,#9aaec4);position:relative;margin-bottom:40px}
 .mj-name{position:absolute;right:96px;bottom:12px;color:#fff;font-size:17px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.4)}
@@ -285,15 +257,11 @@ b.kw:hover{background:#fff1e6}
 .mj-fb{background:#f3f3f5;border-radius:4px;padding:6px 10px;margin-top:8px;font-size:13.5px}
 .mj-lk{color:#576b95}
 .mj-cm b{color:#576b95;font-weight:500}
-
-/* 提示 */
 #v2-toasts{position:fixed;right:18px;bottom:60px;display:flex;flex-direction:column;gap:8px;z-index:50;max-width:340px;pointer-events:none}
 .v2-toast{background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13.5px;transition:opacity .5s,transform .5s}
 .v2-toast b{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}
 .v2-toast.out{opacity:0;transform:translateY(8px)}
 @media (max-width:760px){.v2-win{inset:0;border-radius:0}.pg{padding:0 14px 30px}.ds-side{display:none}}
-
-/* ===== 版式 2：网站外壳铺满窗口、正文居中、按网页的样子排正文 ===== */
 .v2-win{inset:12px}
 .v2-wbody{background:#f3f4f6}
 .site{min-height:100%;display:flex;flex-direction:column;background:#fff}
@@ -309,7 +277,6 @@ b.kw:hover{background:#fff1e6}
 .sfoot .shi{min-height:48px;justify-content:center}
 .pg{max-width:1000px;padding:8px 28px 40px}
 .ptitle{font-size:24px;line-height:1.45;margin:22px 0 10px}
-/* 正文约定 */
 .doc{font-size:15.5px;line-height:1.85;color:#24292f}
 .doc p{margin:0 0 10px}
 .doc .gap{height:8px}
@@ -329,7 +296,6 @@ b.kw:hover{background:#fff1e6}
 .note{color:#7a8089;font-size:14px}
 .fl{margin:4px 0 12px;padding-left:1.3em}.fl li{margin:3px 0}
 .doc hr{border:0;border-top:1px solid #e4e6ea;margin:16px 0}
-/* 报纸 */
 .site-news{background:#fbfaf7}
 .sh-news{background:#fff;border-bottom:1px solid #e7e2d6}
 .sh-news b{font-family:"Songti SC","SimSun",serif;font-size:30px;color:#a51d1d;letter-spacing:4px}
@@ -338,18 +304,15 @@ b.kw:hover{background:#fff1e6}
 .pg-news .ptitle{font-family:"Songti SC","SimSun",serif;font-size:27px;text-align:center;margin:24px 0 6px}
 .doc-news{font-size:16.5px;line-height:2}
 .doc-news>p:first-child{text-align:center;color:#8b8b8b;font-size:13.5px}
-/* 公安局官网 */
 .site-gov{background:#eef2f7}
 .sh-gov{background:linear-gradient(90deg,#0d3a6e,#1d5aa0);color:#fff}.sh-gov .shi{min-height:72px}.sh-gov b{font-size:22px}
 .pg-gov{background:#fff;max-width:1000px;margin:16px auto;padding:6px 32px 30px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pg-gov .snav{background:#f4f7fb;border:0;margin:0 -32px 14px;padding:0 32px}.pg-gov .snav span{padding:11px 18px;color:#0d3a6e}
-/* 诊所 */
 .site-clinic,.site-clinicsys{background:#f6f8f5}
 .sh-clinic{background:#fff;border-bottom:3px solid #8fb39b}.sh-clinic b{color:#3f6f55;font-size:22px}
 .pg-clinic{background:#fff;max-width:960px;margin:16px auto;padding:6px 36px 32px;border-radius:8px}
 .pg-clinic .snav span{color:#3f6f55}
 .doc-clinicsys{background:#fff;border:1px solid #dfe7e1;border-radius:8px;padding:18px 24px;margin-top:16px}
-/* 文渊卷宗系统 */
 .site-qc{background:#e9edf1}
 .sh-qc{background:#1f3b57;color:#e6eef6}.sh-qc .shi{min-height:50px}.sh-qc b{font-size:18px;color:#fff}
 .pg-qc{max-width:none;padding:0}
@@ -357,26 +320,19 @@ b.kw:hover{background:#fff1e6}
 .pg-qc>.ptitle{margin-top:22px;padding:0 4px;font-size:20px}
 .doc-qc{background:#fff;padding:28px 40px;box-shadow:0 2px 8px rgba(0,0,0,.08);font-family:"Songti SC","SimSun",serif;font-size:15.5px;margin:16px auto 24px}
 .doc-qc .kv .k{color:#555}
-
-
-
-/* 警务通 */
 .site-jwt{background:#e8eef5}
 .sh-jwt{background:#0b3d6b;color:#fff}.sh-jwt b{font-size:18px}
 .pg-jwt{max-width:960px}
 .doc-jwt{background:#fff;border:1px solid #cfdbe8;border-radius:6px;padding:18px 24px;margin-top:16px;font-size:14.5px}
 .doc-jwt .smeta{background:#0b3d6b;color:#dbe8f6;border:0}.doc-jwt .smeta span{border-color:#2f5f8f}.doc-jwt .smeta span:first-child{color:#fff}
-/* 裁判文书网 */
 .site-court{background:#f5f2ee}
 .sh-court{background:#fff;border-bottom:3px solid #a61b1b}.sh-court b{color:#a61b1b}
 .pg-court{background:#fff;max-width:860px;margin:18px auto;padding:20px 56px 40px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .doc-court{font-family:"Songti SC","SimSun",serif;font-size:16px;line-height:2}
 .doc-court>.sub:first-child,.doc-court>p:first-child{text-align:center;font-size:22px;font-weight:700;margin-top:14px}
 .doc-court .kv .k{width:auto}
-/* 燃气公司 */
 .site-corp{background:#fbf7f1}.sh-corp{background:#fff;border-bottom:3px solid #e07b00}.sh-corp b{color:#e07b00}
 .pg-corp{background:#fff;max-width:900px;margin:16px auto;padding:8px 36px 30px}
-/* 论坛 */
 .site-forum{background:#eef2ef}.sh-forum{background:#2f5d50;color:#fff}
 .pg-forum{max-width:960px}
 .fm-thread{margin-top:14px}
@@ -386,7 +342,6 @@ b.kw:hover{background:#fff1e6}
 .fm-av{width:26px;height:26px;border-radius:50%;color:#fff;text-align:center;line-height:26px;font-size:12px}
 .fm-body{padding:10px 16px;font-size:15px;line-height:1.8}.fm-body p{margin:0 0 6px}
 .fm-head{background:#fff;border:1px solid #dfe6e2;border-radius:6px;padding:12px 16px;margin-top:10px;font-weight:600}
-/* 微博 */
 .site-weibo{background:#f2f2f5}
 .sh-weibo{background:#fff;border-bottom:1px solid #e6e6e6;position:sticky;top:0;z-index:3}.sh-weibo b{color:#e6162d;font-size:22px}
 .wb-sbox{flex:1;max-width:360px;background:#f2f2f5;border-radius:16px;padding:5px 14px;cursor:pointer;opacity:1!important;color:#888!important}
@@ -404,7 +359,6 @@ b.kw:hover{background:#fff1e6}
 .wb-cms{background:#f7f7f9;border-radius:6px;padding:8px 12px;margin-top:8px;font-size:13.5px}
 .wb-cm{margin:3px 0;color:#444}
 .pg-weibo .v2-links,.pg-weibo .lockbox{background:#fff}
-/* Outlook */
 .site-mail{background:#f3f2f1}
 .sh-mail{background:#0f6cbd;color:#fff}.sh-mail .shi{max-width:none;min-height:48px}.ml-sbox{background:#c7e0f4;color:#0f548c!important;opacity:1!important;border-radius:4px;padding:4px 14px;margin-left:30px;width:300px}
 .pg-mail{max-width:none;padding:0}
@@ -421,7 +375,6 @@ b.kw:hover{background:#fff1e6}
 .ml-b .doc,.ml-b{font-size:14.5px}
 .ml-b p{margin:0 0 6px}
 .pg-mail>.v2-links,.pg-mail>.lockbox,.pg-mail>.v2-switch{margin-left:222px;margin-right:22px}
-/* 博客 */
 .site-blog{background:#f7f5fb}.sh-blog{background:#fff;border-bottom:1px solid #e7e2f3}.sh-blog b{color:#6a4fb3;font-family:"Kaiti SC","KaiTi",serif;font-size:24px}
 .pg-blog{background:#fff;max-width:820px;margin:18px auto;padding:6px 44px 34px;border-radius:6px}
 .pg-blog .ptitle{font-family:"Kaiti SC","KaiTi",serif;font-size:26px}
@@ -430,11 +383,9 @@ b.kw:hover{background:#fff1e6}
 .site-blogadmin{background:#f0f0ee}.sh-adm{background:#262626;color:#eee}
 .pg-blogadmin{max-width:860px}
 .doc-blogadmin{background:#fff;border-radius:6px;padding:18px 26px;margin-top:16px;font-size:15.5px}
-/* 澜大邮箱 */
 .site-edu{background:#f6f3f3}.sh-edu{background:#8b1d2c;color:#fff}
 .pg-edu{max-width:900px}.doc-edu{background:#fff;padding:18px 24px;margin-top:16px;border:1px solid #eadede}
 .edu-inbox{background:#fff}
-/* 网页存档 */
 .site-archive{background:#e9e6dc}.sh-archive{background:#1b1b1b;color:#ddd}
 .pg-archive{max-width:760px;background:#fffdf3;margin:18px auto;padding:10px 34px 30px;border:1px solid #ddd3b5;font-family:Georgia,"Songti SC",serif}
 .ar-top{font-size:20px;font-weight:700;text-align:center;margin:14px 0 4px}
@@ -442,10 +393,8 @@ b.kw:hover{background:#fff1e6}
 .ar-post{border-top:1px dotted #cdbf94;padding:12px 0}.ar-d{font-size:13px;color:#8a7f5c;margin-bottom:4px}
 .ar-post p,.ar-gb p{margin:0 0 6px;font-size:15.5px;line-height:1.85}
 .ar-gb{border:1px solid #ddd3b5;background:#fbf6e3;padding:10px 16px;margin-top:14px}.ar-gb h3{margin:0 0 6px;font-size:15px}
-/* 其它 */
 .site-plain{background:#fff}.site-search,.site-vpn,.site-report,.site-mini{background:#fff}
 .v2-links{max-width:100%}
-/* 版式 2 的补丁：整页应用不受 .pg 宽度限制；深色站头里的标题用白字 */
 .pg.pg-search,.pg.pg-wxshell{max-width:none;padding:0}
 .pg.pg-wxshell{height:100%}
 .site.site-wxshell{height:100%;min-height:0}
@@ -453,8 +402,6 @@ b.kw:hover{background:#fff1e6}
 .site-mini,.site-report{background:#e9edf2}
 .sh-forum b,.sh-edu b,.sh-gov b,.sh-jwt b,.sh-mail b,.sh-qc b,.sh-adm b,.sh-archive b{color:#fff}
 .pg.pg-search{display:flex}.pg-search .ds{flex:1}
-
-/* ===== DeepSeek Harness（照着 DeepSeek Harness 的界面：深色、左侧会话、右侧对话和工具卡片） ===== */
 .th-search .v2-wbody{overflow:hidden;background:#1b1c1f}
 .site-search{height:100%;min-height:0;background:#1b1c1f}
 .pg.pg-search{height:100%;display:flex;max-width:none;padding:0}
@@ -517,8 +464,6 @@ b.kw:hover{background:#fff1e6}
 .dshx ::-webkit-scrollbar{width:8px;height:8px}
 .dshx ::-webkit-scrollbar-thumb{background:#3a3d43;border-radius:4px}
 .th-search .v2-wbar{background:#151618;border-bottom-color:#26282c}.th-search .wb-t,.th-search .wb-btn{color:#cfd1d6}.th-search .wb-btn:hover{background:#2a2c31}
-
-/* ===== 标签页：每个新页面一个标签 ===== */
 .v2-wbar{height:40px;gap:4px;padding:0 6px;align-items:flex-end}
 .v2-wbar .wb-btn{align-self:center}
 .v2-tabs{flex:1;display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;min-width:0;align-self:stretch;align-items:flex-end;padding-top:5px;scrollbar-width:thin}
@@ -537,8 +482,6 @@ b.kw:hover{background:#fff1e6}
 .v2-task .ttab{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.08);cursor:pointer}
 .v2-task .ttab:hover{background:rgba(255,255,255,.16)}
 .v2-tabs{scrollbar-width:none}.v2-tabs::-webkit-scrollbar{display:none}.v2-tab{min-width:72px;max-width:200px;flex:0 1 200px}
-
-/* ===== 桌面与程序窗口（第一版的样子：每个程序一个窗口，各有各的风格） ===== */
 html,body{background:linear-gradient(160deg,#2b3a4a 0%,#46586b 55%,#6b7b8a 100%);overflow:hidden}
 #app{position:relative;height:100%;background:none}
 .desk{position:absolute;inset:0 0 40px 0;padding:24px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:18px}
@@ -546,7 +489,7 @@ html,body{background:linear-gradient(160deg,#2b3a4a 0%,#46586b 55%,#6b7b8a 100%)
 .icon:hover{background:rgba(255,255,255,.12)}
 .icon .ico{font-size:40px;line-height:48px;height:48px;width:auto;background:none;box-shadow:none;border-radius:0;display:block}
 .iname{font-size:13px;text-shadow:0 1px 2px #000;margin-top:4px}
-.edge-big{display:inline-block;width:46px;height:46px;background:url(../img/icons/edge.png) center/contain no-repeat}   /* V3.64：Edge 官方新图标 */
+.edge-big{display:inline-block;width:46px;height:46px;background:url(../img/icons/edge.png) center/contain no-repeat}   
 .ding-big{display:inline-flex;width:44px;height:44px;border-radius:11px;background:#1677ff;color:#fff;align-items:center;justify-content:center;font-size:24px}
 .taskbar{position:absolute;left:0;right:0;bottom:0;height:40px;color:#dde;display:flex;align-items:center;padding:0 16px;font-size:13px;backdrop-filter:blur(14px);background:rgba(16,22,30,.78);border-top:1px solid rgba(255,255,255,.06);z-index:100}
 .taskbar .who{white-space:nowrap}
@@ -585,14 +528,12 @@ html,body{background:linear-gradient(160deg,#2b3a4a 0%,#46586b 55%,#6b7b8a 100%)
 .wbody.flush>.vpn-app{flex:1}
 .wwrap>.wr-h{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 50%,rgba(0,0,0,.18) 50%,rgba(0,0,0,.18) 60%,transparent 60%,transparent 72%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.18) 82%,transparent 82%);border-bottom-right-radius:10px}
 .wwrap.max>.wr-h{display:none}
-/* V2.21z7：微信、DeepSeek Harness 另外三个角（不画斜纹，只在角上留一小块能拖；右上角避开关闭按钮） */
 .wwrap>.wr-h.nw,.wwrap>.wr-h.ne,.wwrap>.wr-h.sw{width:10px;height:10px;background:none;z-index:6}
 .wwrap>.wr-h.nw{left:0;top:0;right:auto;bottom:auto;cursor:nwse-resize;border-radius:10px 0 0 0}
 .wwrap>.wr-h.ne{right:0;top:0;left:auto;bottom:auto;cursor:nesw-resize;border-radius:0 10px 0 0}
 .wwrap>.wr-h.sw{left:0;bottom:0;right:auto;top:auto;cursor:nesw-resize;border-radius:0 0 0 10px}
 body.wdrag,body.wdrag *{user-select:none!important}
 .edge-ico{display:inline-block;width:15px;height:15px;background:url(../img/icons/edge-s.png) center/contain no-repeat;vertical-align:-3px}
-/* Edge 浏览器 */
 .browser{display:flex;flex-direction:column;min-height:0}
 .browser .btabs{display:flex;gap:4px;background:#e9ebee;padding:6px 8px 0;overflow-x:auto;align-items:flex-end;flex:none;scrollbar-width:none}
 .browser .btabs::-webkit-scrollbar{display:none}
@@ -615,21 +556,15 @@ body.wdrag,body.wdrag *{user-select:none!important}
 .bview{flex:1;overflow:auto;min-height:0;background:#f3f4f6;position:relative}
 .bview>.site{min-height:100%}
 .bview.th-search{background:#1b1c1f}
-/* 微信窗口里的小程序页 */
 .mini-back{cursor:pointer;font-size:22px;color:#333;margin-right:4px;line-height:1}
 .mini-in .mini{max-width:520px;margin:0 auto}
 .mini-in .login{margin:16px auto;border-top:4px solid #1d4e89}
-/* 灯塔加速器窗口 */
 .app-vpn .wbody{background:#f7fbf9}
-
-/* 玩家浏览器里单独打开的网页（整页） */
 .pageonly{position:fixed;inset:0;overflow:auto;background:#f3f4f6;z-index:1}
 .pageonly>.site{min-height:100%}
 .pageonly.th-search{background:#1b1c1f}
 .pg-missing{max-width:560px;margin:80px auto;background:#fff;padding:24px 30px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .pg-missing h2{margin:0 0 10px}
-
-/* ===== 第一版皮肤需要的基础样式（知文心理、文渊） ===== */
 :where(.sa){min-height:100%;background:#fff;color:#222;font-size:15px;line-height:1.85}
 :where(.sa) :where(.spage){max-width:860px;margin:0 auto;padding:20px 24px 60px}
 :where(.sa) :where(.spage) :where(.page){padding:0}
@@ -649,7 +584,6 @@ body.wdrag,body.wdrag *{user-select:none!important}
 .sk-qcsys .scan .kv .k{width:7em}
 .sk-qcsys .qc-panel .doc,.sk-qcsys .qc-panel{font-size:14.5px}
 .bview>.sa,.pageonly>.sa{min-height:100%}
-/* ===== Outlook 网页版 ===== */
 .pg.pg-mail{max-width:none;padding:0;height:100%}
 .site-mail{height:100%;display:flex;flex-direction:column}
 .site-mail>.sh,.site-mail>.sfoot{display:none}
@@ -679,7 +613,6 @@ body.wdrag,body.wdrag *{user-select:none!important}
 .ol-item.on{background:#e8ebfa;border-left-color:#0f6cbd}
 .ol-av{width:32px;height:32px;flex:none;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .ol-av.big{width:40px;height:40px;font-size:16px}
-/* V2.18：园丁信箱草稿两个人轮流写——两个头像叠在一起；每段按人换字体 */
 .ol-av.duo{position:relative;width:44px;background:none!important}
 .ol-av.duo>span{position:absolute;top:0;width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600}
 .ol-av.duo>span:first-child{left:0}
@@ -706,18 +639,13 @@ body.wdrag,body.wdrag *{user-select:none!important}
 .ol-body p{margin:0 0 8px}
 .ol-hint{display:none}
 .ol .lockbox,.ol .v2-links,.ol .v2-switch{margin:16px 0 0}
-/* ===== 微信：头像资料卡 ===== */
 .wx-main{position:relative}
-
 .ol-f-extra{padding:10px 6px 0}.ol-f-extra .lockbox{margin:8px 0 0;padding:10px}.ol-f-extra .v2-switch{margin:10px 4px 0;text-align:left;font-size:12.5px}
 .ol-draft{color:#c4314b;font-weight:600;margin-right:4px}
 .ol-f-extra .lockbox{display:block;padding:10px 12px}.ol-f-extra .lockbox .lk-h{font-size:13px;margin-bottom:6px}.ol-f-extra .lockbox .btn{margin-top:4px;padding:5px 14px}.ol-f-extra .lockbox label{font-size:12.5px}
-
-/* 微博评论：名字加粗，回复缩进 */
 .wb-cm .wb-cn{color:#eb7350;font-weight:500}
 .wb-cm.reply{padding-left:1.6em}
 .wb-cm.reply .wb-cn{color:#576b95}
-/* DeepSeek 的深度思考和 Markdown 回答 */
 .dshx .dthink{margin:2px 0 8px;color:#8d9098;font-size:12.5px}
 .dshx .dthink summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;background:#26282c;border-radius:8px;padding:4px 10px}
 .dshx .dthink summary::-webkit-details-marker{display:none}
@@ -726,23 +654,17 @@ body.wdrag,body.wdrag *{user-select:none!important}
 .dshx .ds-md ul{margin:2px 0 6px;padding-left:1.3em}
 .dshx .ds-md li{margin:2px 0}
 .dshx .ansx p{margin:0 0 8px}
-
-/* 标签多了：标签自动变窄（像 Chrome），新建按钮固定在右边不会被挤出去 */
 .browser .btabs{overflow:hidden}
 .browser .btab-list{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;align-items:flex-end;scrollbar-width:none}
 .browser .btab-list::-webkit-scrollbar{display:none}
 .browser .btab{flex:1 1 220px;min-width:46px;max-width:220px}
 .browser .btab .btt{min-width:0}
 .browser .btabs .bplus{flex:none;margin-left:4px}
-
-/* 微博里的网页链接卡片 */
 .wb-linkcard{display:flex;gap:10px;align-items:center;background:#f7f7f9;border:1px solid #ececf0;border-radius:6px;padding:8px 12px;margin:6px 0;cursor:pointer}
 .wb-linkcard:hover{background:#f0f0f4}
 .wb-linkcard .wb-li{width:34px;height:34px;border-radius:4px;background:#eb7350;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .wb-linkcard small{display:block;color:#999;font-size:11.5px}
 .wb-linkcard b{font-weight:500;color:#333;font-size:14px}
-
-/* ===== 澜城市公安局官网（《柳林雨夜旧案》的政府网站样子） ===== */
 .gvs{background:#f2f2f2;min-height:100%;font:14px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;color:#333}
 .gvs .gov-top{background:linear-gradient(#c8161d,#a30f15);color:#fff;display:flex;align-items:center;gap:14px;padding:16px 28px}
 .gvs .gov-emb{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#ffd65a 0 30%,#e8b82e 31% 60%,#c8161d 61%);border:2px solid #ffd65a;display:flex;align-items:center;justify-content:center;color:#c8161d;font-size:18px;flex:none}
@@ -778,27 +700,20 @@ body.wdrag,body.wdrag *{user-select:none!important}
 .gvs .gov-meta span{cursor:default;margin:0 2px}
 .gvs .gov-foot{text-align:center;color:#999;font-size:12px;padding:16px 0 24px;line-height:2}
 .gvs .v2-links,.gvs .lockbox,.gvs .v2-switch{max-width:940px;margin-left:auto;margin-right:auto}
-/* 日记结尾标红放大（第一版那一句） */
 .red-tail{display:block;color:#c0392b;font-size:1.35em;font-weight:700;line-height:1.6;margin-top:10px}
-
-/* 微信左侧栏：朋友圈图标 */
 .wx-bar .wx-bi[data-go]{cursor:pointer}
 .wx-bar .wx-mom{color:#9a9a9a;display:flex;align-items:center;justify-content:center}
 .wx-bar .wx-mom.on,.wx-bar .wx-mom:hover{color:#07c160}
-
-/* ===== 头像（小麦、雨伞、流星） ===== */
 .av-emo{font-size:1.05em;line-height:1;filter:saturate(1.05)}
 .cav .av-emo,.wx-av .av-emo{font-size:20px}
 .wx-me .av-emo{font-size:20px}
 .wb-pav .av-emo{font-size:34px}
 .mj-av .av-emo{font-size:34px}.mj-pav .av-emo{font-size:22px}
-/* ===== 配图 ===== */
 figure.ph{margin:8px 0 10px;max-width:380px}
 figure.ph .ph-svg{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5}
 .ph-fail{display:inline-flex;align-items:center;gap:6px;width:150px;height:96px;justify-content:center;background:#f1f1f1;border:1px dashed #c8c8c8;border-radius:6px;color:#999;font-size:12.5px}
 .mj-pt figure.ph{max-width:300px}
-/* ===== 左边列表、右边内容 ===== */
 .spl{display:flex;align-items:stretch;min-height:calc(100% - 40px);background:#fff}
 .spl-side{width:236px;flex:none;border-right:1px solid #ececec;background:#fafafa;padding:10px 0 20px}
 .spl-main{flex:1;min-width:0;padding:20px 30px 40px}
@@ -811,7 +726,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .spl-item.on b{color:#111;font-weight:600}
 .spl-note{padding:4px 16px;color:#888;font-size:13px}
 .spl-foot{padding:16px;color:#aaa;font-size:12px;line-height:1.7}
-/* 博客 */
 .spl.bl{background:#fffdf8}.spl.bl .spl-side{background:#f7f2e8;border-right-color:#ece3d2}
 .bl-me{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px 10px;text-align:center;border-bottom:1px solid #ece3d2}
 .bl-av{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center}.bl-av .av-emo{font-size:30px}
@@ -822,39 +736,29 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .bl-rc{display:flex;gap:8px;padding:6px 16px;font-size:12.5px;color:#666;line-height:1.5}.bl-rc b{color:#444;margin-right:4px}
 .bl-cav{width:28px;height:28px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center}.bl-cav .av-emo{font-size:16px}
 .bl-cm{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #eee}.bl-cm p{margin:2px 0 0}.bl-cm.rep{margin-left:38px}
-/* 博客后台 */
 .spl.adm2 .spl-side{background:#2b2f36;border-right-color:#22262c}.spl.adm2 .spl-h{color:#8b93a0}.spl.adm2 .spl-item b{color:#d7dce3}.spl.adm2 .spl-item small{color:#8b93a0}
 .spl.adm2 .spl-item:hover{background:#343942}.spl.adm2 .spl-item.on{background:#3a404a;border-left-color:#5aa0f0}.spl.adm2 .spl-item.on b{color:#fff}.spl.adm2 .spl-note{color:#8b93a0}
 .adm-t{font-size:20px;margin:2px 0 12px}.adm-t small{font-size:12px;color:#999;font-weight:400;margin-left:10px}
-/* 来访者中心 */
 .cb-headbar{background:#eef6f0;border:1px solid #d5e8db;border-radius:8px;padding:8px 14px;margin:0 0 12px;font-size:13px;color:#2f5a43}
 .spl.cb2{border:1px solid #e2ece5;border-radius:10px;overflow:hidden;min-height:420px}.spl.cb2 .spl-side{background:#f4f9f5}.spl.cb2 .spl-item.on{border-left-color:#3f8f63}
-/* 知文的小屋（老博客存档） */
 .spl.zx2{background:#fdfbf6;font-family:SimSun,'Songti SC',serif}.spl.zx2 .spl-side{background:#f1ece0}.spl.zx2 .spl-item.on{border-left-color:#8c6d9e}
 .zx-brand{padding:12px 16px;color:#6c5a7c;font-size:13px;line-height:1.6;border-bottom:1px solid #e4dccb}.zx-t{color:#6c5a7c;margin:0 0 10px}
-
-/* 系统类页面的左边菜单 */
 .sec-t{margin:0 0 10px;font-size:16px;color:#333}
 .jw-headbar{background:#eef3fb;border:1px solid #d3dff2;border-radius:6px;padding:8px 14px;margin:12px 0;font-size:13px;color:#24406e}
 .spl.jw2{border:1px solid #dfe5ee;border-radius:8px;overflow:hidden;min-height:420px}.spl.jw2 .spl-side{background:#f3f6fb;width:180px}.spl.jw2 .spl-item.on{border-left-color:#2f6fd6}
 .spl.cs2 .spl-side{width:180px}
-
-/* 真实照片配图 */
 .ph-img{display:block;margin:8px 0 6px}
 .ph-img img{display:block;max-width:min(380px,100%);max-height:380px;border-radius:4px;cursor:zoom-in;object-fit:cover;background:#eee}
 .wb-text .ph-img img{max-width:300px;max-height:300px}
 .mj-pt .ph-img img{max-width:240px;max-height:240px}
 .ph-lightbox{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;cursor:zoom-out;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none}
 .ph-lightbox img{max-width:92vw;max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.6);transition:transform .12s ease-out;transform-origin:50% 50%;cursor:zoom-in;will-change:transform;-webkit-user-drag:none}
-/* V2.21u：大图能继续放大（滚轮、拖动、按钮） */
 .ph-lightbox.zoomed img{cursor:grab}
 .ph-lightbox.dragging img{cursor:grabbing;transition:none}
 .ph-lightbox .lb-tools{position:fixed;top:14px;right:16px;display:flex;gap:8px;z-index:2}
 .ph-lightbox .lb-tools button{min-width:40px;height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:rgba(20,24,30,.75);color:#fff;font:15px/1 "PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
 .ph-lightbox .lb-tools button:hover{background:rgba(70,80,96,.95)}
 .ph-lightbox .lb-hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.72);font-size:12.5px;letter-spacing:.04em;pointer-events:none;white-space:nowrap}
-
-/* Outlook：加载失败的邮件、附件卡片 */
 .ol-fail{background:#fff7e6;border:1px solid #f3d9a4;border-radius:6px;padding:14px 16px;color:#7a5a1e}
 .ol-fail .err{color:#b42318;margin:6px 0}
 .ol-load{margin-top:8px}
@@ -862,10 +766,7 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .ol-att img{display:block;width:280px;max-height:360px;object-fit:cover;object-position:top;border-radius:3px;cursor:zoom-in;background:#eee}
 .ol-attn{font-size:13px;color:#333}.ol-attn small{display:block;color:#999;font-size:11.5px}
 .qc-tbl tr.on td{background:#eef4ff;font-weight:600}
-
-/* 报警出口的提示：停在屏幕上，点了打开微信 */
 .v2-toast.sticky{cursor:pointer;border-left:4px solid #1d4e89;animation:none}
-/* V2.21z：不能点的剧情通知（网页标签里指向许禾电脑的）：普通鼠标、灰字说明 */
 .v2-toast.still{cursor:default}
 .v2-toast .v2-foot{display:block;font-style:normal;color:#8a8f98;font-size:12px;margin-top:6px;line-height:1.5}
 .v2-toast.sticky em{display:block;font-style:normal;color:#1d4e89;font-size:12px;margin-top:4px}
@@ -880,22 +781,16 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 #app>.ending{height:100%;min-height:0;overflow-y:auto;box-sizing:border-box}
 .nobold,.nobold *{font-weight:400 !important}
 .nobold .kw,.nobold .kw *{font-weight:700 !important}
-
-/* V3：博客后台登录页——"我的名字是？"是登录框外面的大字，下面只有一个密码框 */
 .login.ba{text-align:center;padding-top:30px}
-.login.ba:before{content:"";display:block;width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#fff url(../img/avatars/abing_wb.jpg) center/cover no-repeat;border:2px solid #e4e8ef}   /* V2.13：念念画的灯塔（和他微博头像同一张） */
+.login.ba:before{content:"";display:block;width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#fff url(../img/avatars/abing_wb.jpg) center/cover no-repeat;border:2px solid #e4e8ef}   
 .login.ba h2{font-family:"Kaiti SC","KaiTi",serif;font-size:30px;letter-spacing:3px;color:#5a3fa3;margin:0 0 20px}
 .login.ba .form{text-align:left}
-
-/* V3：微信聊天里转发的网页链接卡片 */
 .cbub.cbub-card{padding:0;overflow:hidden}
 .wx-card{width:260px;padding:10px 12px 8px;cursor:pointer}
 .wx-card:hover{background:#f7f7f7}
 .wx-card-t{font-size:14px;line-height:1.5;color:#111;margin-bottom:8px}
 .wx-card-s{display:flex;align-items:center;gap:6px;font-size:12px;color:#999;border-top:1px solid #eee;padding-top:6px}
 .wx-card-ic{font-size:13px}
-
-/* V3：Edge 收藏夹、☆ 收藏、在电脑浏览器里单独打开时顶上的游戏内地址栏 */
 .edge-fav{cursor:pointer}.edge-fav .ei{width:22px;text-align:center;flex:none}
 .fav-btn{display:inline-block;margin-left:8px;padding:0 8px;border:1px solid #d6dbe1;border-radius:10px;font-size:12px;line-height:20px;color:#5a6472;background:#fff;cursor:pointer;white-space:nowrap}
 .fav-btn:hover{background:#fff8e1;border-color:#f0c040;color:#8a6a00}
@@ -905,8 +800,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .pg-bar .pg-url .url{flex:1;border:0;outline:0;background:transparent;font-size:13.5px;padding:5px 0;min-width:0}
 .pg-bar .pg-url .btn{padding:4px 14px;border-radius:14px;font-size:13px}
 .pg-bar .pg-favs{font-size:13px;color:#3d6b8e;cursor:pointer;white-space:nowrap;text-decoration:none}
-
-/* V3：北坝夜钓会做成澜城晚报旗下"澜城社区"的版块（和晚报同一套报头、红色导航），回帖按楼层排 */
 .site-bbs{background:#f6f4ef}
 .sh-newsnav .on{background:#7a1212;margin:0 -8px;padding:0 14px;line-height:36px;font-weight:700}
 .bbs{max-width:1000px;margin:0 auto;padding:12px 0 30px}
@@ -927,8 +820,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .wx-card-wb{display:inline-block;width:16px;height:16px;border-radius:4px;background:#e6162d;color:#fff;font-size:11px;line-height:16px;text-align:center;font-style:normal;font-weight:700}
 .wx-card.wb .wx-card-t{color:#eb7350;font-weight:600}
 .wx-card-d{font-size:12px;color:#999;margin:-4px 0 8px}
-
-/* ===== 微博（V3）：每条微博带发帖人头像和名字、互动栏、评论带小头像、话题页头、搜索结果的用户卡片 ===== */
 .wb-pav{display:flex;align-items:center;justify-content:center;line-height:normal;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .wb-hd{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .wb-av{width:40px;height:40px;border-radius:50%;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
@@ -954,8 +845,7 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .wbs-user:hover{background:#fff7f2}
 .wbs-av{width:50px;height:50px;border-radius:50%;color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
 .wbs-av .av-emo{font-size:27px}
-.wbs-av.wbs-tag{background:#ff8200;border-radius:10px;font-size:26px;font-weight:700}   /* 微博搜索里的话题 */
-/* 专门的微博搜索页（V3.63） */
+.wbs-av.wbs-tag{background:#ff8200;border-radius:10px;font-size:26px;font-weight:700}
 .wbs-top{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0 18px}
 .wbs-logo{font-size:34px;font-weight:800;color:#e6162d;letter-spacing:2px}
 .wbs-logo small{font-size:18px;color:#ff8200;margin-left:6px;font-weight:700}
@@ -986,8 +876,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .wbs-u small{color:#888;font-size:12.5px}
 .wbs-go{color:#eb7350;font-size:13px;flex:none}
 .wbs-form .btn{background:#ff8200;border-color:#ff8200}
-
-/* ===== 小破站 V3.15：方案 A「深海蓝」（近白底、藏青字、深蓝强调、无衬线粗标题、细线分隔；单栏列表） ===== */
 .site-blog.blg{background:#fbfbfd;color:#14233b;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
 .blg .mono,.blg-ft{font-family:"JetBrains Mono","Cascadia Mono",Consolas,"Courier New",monospace}
 .blg a{text-decoration:none}
@@ -1036,7 +924,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .blg-ft{max-width:700px;width:100%;box-sizing:border-box;margin:30px auto 0;padding:20px 30px 32px;border-top:1px solid #e9edf3;color:#a3aebb;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .blg-ft i{font-style:normal;color:#ccd4df}
 .blg-ft a{color:#1f4e8c;cursor:pointer}.blg-ft a:hover{text-decoration:underline}
-/* 文章页 */
 .blg-post .blg-date{margin-bottom:10px}
 .blg-title{font-size:28px;font-weight:800;line-height:1.4;margin:0 0 12px;letter-spacing:.5px;color:#0f1b2e}
 .blg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:12.5px;color:#8a97a8;margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid #e9edf3}
@@ -1057,7 +944,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .blg-cms{margin-top:30px}
 .blg-cm{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #f0f3f7;font-size:14px;color:#2b3a50;line-height:1.75}
 .blg-cm.rep{padding-left:40px}
-/* 后台、登录页：同一套深海蓝 */
 .site-blogadmin{background:#f3f5f8}
 .site-blogadmin .pg-blogadmin{background:transparent}
 .site-blogadmin .sh-adm{background:#14233b;color:#d5dde8;border-bottom:0}
@@ -1086,11 +972,8 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .login.ba .btn{background:#1f4e8c;border-radius:6px;letter-spacing:4px;padding:10px 18px;margin-top:6px}
 .login.ba .btn:hover{background:#14233b}
 .login.ba .err{font-size:12.5px;line-height:1.7;color:#b4372d}
-/* V3.20：Outlook 已删除邮件 */
 .ol-delhint{margin:6px 10px 8px;padding:7px 10px;font-size:12px;color:#605e5c;background:#f3f2f1;border-radius:4px}
 .ol-delnote{margin:0 0 12px;padding:8px 12px;font-size:12.5px;color:#605e5c;background:#faf9f8;border:1px solid #edebe9;border-radius:4px}
-
-/* ===== 宁川新闻网（海外存档里的县级新闻网站，2005—2012）：存档条、红色报头、蓝色导航、面包屑、正文＋右侧热点 ===== */
 .ncs{background:#eef1f5;min-height:100%;font:14px/1.8 "SimSun","Songti SC","Microsoft YaHei",serif;color:#333}
 .ncs .nc-arc{background:#3a3a3a;color:#ddd;font:12.5px/1.6 "Microsoft YaHei",sans-serif;padding:6px 16px}
 .ncs .nc-arc b{color:#ffd76a}
@@ -1132,22 +1015,16 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .ncs .nc-ad span{font-size:12.5px;opacity:.9}
 .ncs .nc-foot{background:#5a5a5a;color:#ddd;text-align:center;font:12px/2 "Microsoft YaHei",sans-serif;padding:8px 20px}
 @media (max-width:760px){.ncs .nc-main{flex-direction:column}.ncs .nc-side{width:auto}.ncs .nc-top{flex-wrap:wrap}.ncs .nc-day{margin-left:0}}
-
-/* 微信：只能看、不用回的会话，输入框置灰，写一句为什么不用回 */
 .wx-input.off{background:#f5f5f5}
 .wx-input.off .wx-tools{color:#c9c9c9}
 .wx-input .wx-ta{padding-top:12px}
 .wx-input .wx-hint{color:#a5a5a5;font-size:13px}
 .wx-input.off .wx-send{color:#b5b5b5;background:#ececec}
-/* DeepSeek：没挂加速器时 Opus 会话的输入框置灰 */
 .dshx .cmpx.off{opacity:.5;border-style:dashed}
 .dshx .cmpx.off textarea{cursor:not-allowed}
 .dshx .cmpx.off .snd{cursor:not-allowed;filter:grayscale(1)}
-/* DeepSeek 空会话的欢迎语：单独成块、限宽、几行长短均衡，不让最后两个字单独掉到下一行 */
 .dshx .hx-hi{display:block;max-width:31em;margin:0 auto;text-wrap:balance}
 .dshx .hx-tip{display:block}
-
-/* 知乎问答（冷笑话彩蛋） */
 .site-zhihu{background:#f6f6f6}
 .sh-zhihu{background:#fff;border-bottom:1px solid #ebebeb}
 .sh-zhihu .shi{display:flex;align-items:center;gap:18px}
@@ -1172,10 +1049,7 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .zh-cms{margin-top:10px;border-top:1px solid #f0f0f0;padding-top:6px}
 .zh-cm{font-size:13px;color:#444;padding:5px 0}
 .zh-cm b{color:#121212;margin-right:6px}
-/* 真后台最后一篇：两道锁之间的分隔 */
 .adm-sep{margin:16px 0 10px;padding-top:12px;border-top:1px dashed #c9cfd8;color:#7a8594;font-size:13px}
-
-/* 微博网页版（V3.42）：三栏、个人主页、帖子头、互动栏、评论区 */
 .pg-weibo{max-width:1080px;padding:12px 16px 40px}
 .wb-layout{display:grid;grid-template-columns:150px minmax(0,1fr) 270px;gap:16px;align-items:start}
 .wb-lnav{position:sticky;top:64px;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:8px;padding:8px 0}
@@ -1220,22 +1094,16 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .wb-cm.reply .wb-cn a.lk{color:#576b95}
 @media (max-width:1100px){.wb-layout{grid-template-columns:minmax(0,1fr) 250px}.wb-lnav{display:none}}
 @media (max-width:860px){.wb-layout{grid-template-columns:minmax(0,1fr)}.wb-side{display:none}}
-
-/* 头像图片（V3.43）；微信群聊头像＝成员头像拼起来（和真微信一样：最后一排排满，上面一排居中） */
 .cav,.wx-av,.wx-me,.wx-prof-av,.wb-av,.wb-cav,.wb-pav,.wb-mav,.wbs-av,.mj-av,.mj-pav{background-size:cover;background-position:center}
 .wx-av.grp{background:#dcdcdc!important;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:center;gap:1px;padding:2px;box-sizing:border-box;overflow:hidden}
 .wx-av.grp span{width:calc(50% - 1px);height:calc(50% - 1px);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;line-height:1;font-weight:600}
 .wx-av.grp.g3 span{width:calc(33.3% - 1px);height:calc(33.3% - 1px);font-size:7px}
-
-/* 妈妈的对话（V3.44）：轮到许禾时输入框里是她要说的话，发送按钮变绿 */
 .wx-input.on{background:#fff}
 .wx-input .wx-draft{color:#222;font-size:14px;line-height:1.6}
 .wx-input .wx-caret{display:inline-block;width:1px;height:16px;background:#07c160;margin-left:2px;vertical-align:-3px;animation:wxblink 1s steps(1) infinite}
 @keyframes wxblink{50%{opacity:0}}
 .wx-send.on{background:#07c160;color:#fff;cursor:pointer}
 .wx-send.on:hover{background:#06ad56}
-
-/* 同学录网站（V3.45） */
 .site-txl{background:#f3f6f4}
 .sh-txl{background:#2f7d5b;color:#fff;border-bottom:0}
 .sh-txl .shi{display:flex;align-items:center;gap:14px}
@@ -1259,8 +1127,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .txl-mh i{font-style:normal;color:#9aa6a0;font-size:12px;margin-left:auto}
 .txl-pin{background:#e8a23a;color:#fff;font-size:11px;border-radius:3px;padding:0 5px}
 .txl-mb{font-size:14.5px;line-height:1.75;color:#333}
-
-/* Outlook 服务公告、那封信的发送按钮（V3.46） */
 .ol-svc{font-size:13px;padding:7px 14px;border-bottom:1px solid #e1dfdd}
 .ol-svc.warn{background:#fff4ce;color:#5c4700}
 .ol-svc.ok{background:#dff6dd;color:#0b5a08}
@@ -1270,8 +1136,6 @@ figure.ph figcaption{font-size:12px;color:#8a8f96;margin-top:4px;line-height:1.5
 .ol-send:hover{background:#115ea3}
 .ol-send.off{background:#c8c6c4;cursor:not-allowed}
 .ol-sendbar small{color:#605e5c;font-size:12.5px}
-
-/* V3.64：微博页头可点；搜索结果卡片是真链接；密码框的小眼睛 */
 .sh-weibo .wb-home,.sh-weibo .wb-sbox,.wbs-logo{cursor:pointer}
 a.wbs-user{color:inherit;text-decoration:none}
 .pw-wrap{position:relative;display:block}
@@ -1281,24 +1145,16 @@ a.wbs-user{color:inherit;text-decoration:none}
 .pw-eye .pw-slash{display:none}
 .pw-eye.on .pw-slash{display:inline}
 .pw-eye.on{color:#2f6fd0}
-
-/* V3.73：Outlook 未读（加粗、蓝色主题、左边蓝条），点开变成已读（普通字） */
 .ol-item.unread{border-left-color:#0f6cbd}
 .ol-item.unread .ol-r1 b{font-weight:700}
 .ol-item.unread .ol-sub{color:#0f6cbd;font-weight:600}
 .ol-item.unread .ol-r1 i{color:#0f6cbd;font-weight:600}
-
-/* V3.74：后台页头右上角的"切换账号 / 退出登录"（悬停下划线、小手指）；侧栏条目做成链接后不改样子 */
 .sh-adm{position:relative}
 .sh-adm .adm-switch{position:absolute;right:28px;top:50%;transform:translateY(-50%);font-size:13px;color:#cfd6e2;cursor:pointer;text-decoration:none;white-space:nowrap}
 .sh-adm .adm-switch:hover{text-decoration:underline;color:#fff}
 a.spl-item{display:block;color:inherit;text-decoration:none}
-
-/* V3.75：暗格卷宗的手机翻拍照片排成相册（一排几张，点开放大看） */
 .doc-blogadmin .ph-img{display:inline-block;margin:6px 10px 6px 0;vertical-align:top}
 .doc-blogadmin .ph-img img{max-width:none;max-height:none;width:200px;height:267px;object-fit:cover;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-
-/* V3.80：地址栏的收藏星星（灰色空心↔金色实心），收藏夹按钮是列表图标；链接旁的收藏按钮也带星星 */
 .fav-star{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none}
 .fav-star:hover{background:#e6e9ed}
 .fav-btn{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}
@@ -1306,8 +1162,6 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .fav-btn.on{border-color:#f0c040;color:#8a6a00;background:#fff8e1}
 .pg-bar .pg-favs{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:14px}
 .pg-bar .pg-favs:hover{background:#e6e9ed}
-
-/* V3.82：内部系统（警务通工作台、知文心理员工系统） */
 .bview>.sysapp,.pageonly>.sysapp{min-height:100%}
 .sysapp{min-height:100%;background:#eef1f5;color:#1f2933;font-size:14px}
 .sys-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 24px;color:#fff;position:sticky;top:0;z-index:5}
@@ -1360,13 +1214,11 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .sys-p{margin:6px 0;line-height:1.7}
 .sysapp .cs-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0 10px}.sysapp .cs-tbl th{background:#f3f6f9;text-align:left;padding:8px 10px;border-bottom:1px solid #e3e8ee;font-weight:600}.sysapp .cs-tbl td{padding:8px 10px;border-bottom:1px solid #f0f2f5}
 .sysapp .v2-links,.sysapp .lockbox{margin-top:14px}
-.nobold .sys-who,.nobold .sys-sec-h h3,.nobold .sys-card-h b,.nobold .sys-id,.nobold .sys-badge,.nobold .sys-dlg-r b{font-weight:700 !important}   /* V3.82：督导视图里界面标题照常加粗，正文仍不加粗 */
-
-/* V3.83：来访者中心（患者后台） */
+.nobold .sys-who,.nobold .sys-sec-h h3,.nobold .sys-card-h b,.nobold .sys-id,.nobold .sys-badge,.nobold .sys-dlg-r b{font-weight:700 !important}
 .pt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.pt-head h2{margin:0}
 .pt-head .v2-switch{margin:0;font-size:13.5px}.pt-head .v2-switch a{color:#2f6b4f;cursor:pointer;text-decoration:none}.pt-head .v2-switch a:hover{text-decoration:underline}
 .pt-info{display:flex;flex-wrap:wrap;gap:8px 26px;background:#fff;border:1px solid #dfe9e3;border-radius:10px;padding:12px 18px;margin:0 0 16px;font-size:13.5px}
-.pt-info .k{color:#6b7f74}.pt-info .v{color:#1f3a2e;font-weight:400}.pt-info .v b,.pt-info .v strong{font-weight:700}   /* V2.7：值默认不加粗，只有文案里标了加粗的（初诊日期）才粗 */
+.pt-info .k{color:#6b7f74}.pt-info .v{color:#1f3a2e;font-weight:400}.pt-info .v b,.pt-info .v strong{font-weight:700}
 .spl.cb2 .spl-side{padding-bottom:10px}
 .pt-msgs{display:flex;flex-direction:column}
 .pt-msg{display:flex;gap:12px;padding:14px 2px;border-bottom:1px solid #eef2ef}.pt-msg:last-child{border-bottom:0}
@@ -1385,8 +1237,6 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .pt-letter-b{padding:20px 30px 24px;font-family:SimSun,'Songti SC',serif;font-size:15.5px;line-height:2;color:#2b2a26}
 .pt-letter-b p{margin:0 0 4px}.pt-letter-b p.sig{text-align:right}
 .pt-pi{margin:16px 0 0;padding:10px 14px;border-left:3px solid #c0392b;background:#fff4f1;color:#a12a1e;font-family:KaiTi,STKaiti,serif;font-size:16px;line-height:1.8}
-
-/* V3.84：来访者中心的信不用黄底、不框起来，跟诊所一样的绿色调 */
 .pt-letter{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
 .pt-letter-h{background:transparent;border-bottom:1px solid #dfeae2;padding:2px 2px 12px}
 .pt-letter-h b{color:#1f3a2e;font-size:17px}.pt-letter-h time{color:#6b7f74}
@@ -1394,50 +1244,34 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .pt-letter-b{padding:16px 2px 4px;color:#24332c}
 .pt-pi{border-left-color:#3f8f63;background:#f1f8f3;color:#2f5a43}
 .pt-msg.sys .pt-msg-b{background:#f5f9f6;border-color:#e2ece5}
-
-/* V3.85：信的正文换回网站正常字体，段落分开 */
 .pt-letter-b{font-family:inherit;font-size:15px;line-height:1.85;padding:16px 2px 4px}
 .pt-letter-b p{margin:0 0 .95em}
 .pt-letter-b p.sig{margin-bottom:.2em}
 .pt-pi{font-family:inherit;font-size:14.5px;line-height:1.8}
-
-/* V3.89：微信链接卡片的标题加粗；DeepSeek 里打不开的网页存档 */
 .wx-card-t{font-weight:600}
 .xr.xlock{cursor:default}.xr.xlock:hover{background:transparent}.xr.xlock .xt{color:#8a8f98}
-
-/* V3.91：鼠标形状统一——能点的都是小手指，只有输入框是打字的竖线，其余（正文、装饰用的按钮样子）是普通箭头。用 :where() 不加权重，原来专门设过的（复制、放大、禁止）照旧 */
 :where(html, body){cursor:default}
 :where([data-go], [data-act], [data-open], [data-remember], a[href], button, summary, select, label:has(input[type="checkbox"], input[type="radio"]), input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], input[type="reset"], input[type="file"]){cursor:pointer}
 :where(input:not([type]), input[type="text"], input[type="password"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"], input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], textarea, [contenteditable=""], [contenteditable="true"]){cursor:text}
 :where(button:disabled, [disabled]){cursor:not-allowed}
-
-/* V3.92："预约与来访者登录"按钮文字加粗；微博"共 N 条评论"是灰字，不像能点的 */
 .sk-clinic .ch-hero .ch-btn{font-weight:700;letter-spacing:.5px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .wb-cmore{color:#9a9a9a;cursor:default}
 .wb-cmore:hover{color:#9a9a9a;text-decoration:none}
-
-/* V3.93：通知右上角的关闭 ×；随手弹的提示也能点到 × */
 .v2-toast{position:relative;pointer-events:auto;padding-right:34px}
 .v2-tx{position:absolute;top:7px;right:8px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:#9aa0a6;font-size:17px;line-height:22px;text-align:center;cursor:pointer}
 .v2-tx:hover{background:#eceff3;color:#333}
-
-/* V3.94：桌面和任务栏上"微信"的未读红点 */
 .icon{position:relative}
 .icon .ico-dot{position:absolute;top:6px;left:58px;width:11px;height:11px;border-radius:50%;background:#fa5151;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
 .task .tb-dot{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:#fa5151;vertical-align:1px}
-
-/* V3.98：微信输入框加高，上下排——工具栏、文字（长句换行，放不下可以滚）、"发送"单独一行靠右，长句不再和"发送"挤在一行 */
 .wx-input{height:170px;display:flex;flex-direction:column;padding:8px 16px 12px}
 .wx-input .wx-tools{flex:none}
 .wx-input .wx-ta{flex:1;min-height:0;overflow-y:auto;padding:10px 2px 4px 0}
 .wx-input .wx-draft{line-height:1.75}
 .wx-input .wx-send{position:static;flex:none;align-self:flex-end;margin-top:8px}
-
-/* V3.99e：结局三收尾——最后一句下面左右两样小东西（一叠报纸｜打开的信封，歪着放，鼠标移上去摆正、抬起来）；新闻弹窗：对折报纸的头版，底下压着一份；贺卡弹窗：画的封面翻开成两页 */
 #app>.ending.e3{background:radial-gradient(ellipse 70% 420px at 50% 100%,rgba(96,132,182,.18),rgba(96,132,182,0) 100%),radial-gradient(ellipse at 50% 0%,#1d2c44 0%,#0b111c 70%);background-attachment:local,local}
 .ending.e3 .e3-last{position:relative}
 .e3-met{position:absolute;right:-20px;top:-64px;width:220px;height:2px;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.55) 22%,transparent 100%);box-shadow:0 0 12px #9cc3ff;transform:rotate(-24deg);opacity:0;pointer-events:none}
-.e3-last.go .e3-met{animation:e3met 7s ease-out .25s infinite}   /* V2.20e：隔一会儿划过一次（7 秒一轮，前 2.4 秒划过） */
+.e3-last.go .e3-met{animation:e3met 7s ease-out .25s infinite}
 @keyframes e3met{0%{opacity:0;transform:translate(0,0) rotate(-24deg)}4%{opacity:1}34%{opacity:0;transform:translate(-470px,210px) rotate(-24deg)}100%{opacity:0;transform:translate(-470px,210px) rotate(-24deg)}}
 .e3-epi{display:flex;align-items:center;justify-content:center;gap:64px;margin:60px 0 34px}
 .e3-obj{display:flex;flex-direction:column;align-items:center;outline:none}
@@ -1445,8 +1279,7 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .e3-obj:hover .e3-cap,.e3-obj:focus-visible .e3-cap{color:#e6edf6}
 .e3-vline{width:1px;height:96px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.22),transparent)}
 .ending.e3 .end-btns{justify-content:center;margin-top:10px}
-/* 一叠报纸 */
-.e3-npx{position:relative;top:4px;width:176px;height:132px}   /* V2.19：报纸往下 4px、信封往上 5px，让报头"澜城晚报"和卡片标题"冬夜流星"在同一条线上（原来卡片标题低 8.8px，看着一高一低） */
+.e3-npx{position:relative;top:4px;width:176px;height:132px}
 .e3-npx .u{position:absolute;left:20px;top:16px;width:150px;height:104px;background:linear-gradient(170deg,#ebe4d4,#dcd3c0);transform:rotate(7deg);box-shadow:0 8px 14px rgba(0,0,0,.4)}
 .e3-npx .u i{position:absolute;left:12px;right:12px;height:3px;background:#c7bea9}
 .e3-npx .t{position:absolute;left:6px;top:4px;width:162px;transform:rotate(-6deg);filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));transition:transform .25s}
@@ -1460,7 +1293,6 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .e3-npx .ln{display:block;height:2.5px;background:#cfc8b8;margin-top:4px;border-radius:1px}.e3-npx .ln.s{width:60%}
 .e3-npx .fold{height:9px;background:linear-gradient(180deg,#c9c0ad,#e7e0d0 45%,#d8d0bf);border-radius:0 0 2px 2px;box-shadow:inset 0 2px 3px rgba(0,0,0,.18)}
 .e3-obj:hover .e3-npx .t,.e3-obj:focus-visible .e3-npx .t{transform:rotate(-1deg) translateY(-6px)}
-/* 打开的信封 */
 .e3-envo{position:relative;top:-5px;width:150px;height:130px;transform:rotate(5deg);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));transition:transform .25s}
 .e3-envo .back{position:absolute;left:0;bottom:0;width:150px;height:94px;background:#ece1cc;border-radius:3px}
 .e3-envo .flap{position:absolute;left:0;bottom:93px;width:150px;height:44px;background:radial-gradient(1px 1px at 30% 40%,#f3d98d,transparent),radial-gradient(1px 1px at 62% 62%,#f3d98d,transparent),radial-gradient(1.2px 1.2px at 48% 22%,#fff,transparent),linear-gradient(180deg,#22325e,#16244a);clip-path:polygon(0 100%,100% 100%,50% 0)}
@@ -1472,7 +1304,6 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .e3-envo.open .card{transform:translateY(-18px)}
 .e3-obj.pulse .e3-envo{animation:e3pulse 1.4s ease-out 1}
 @keyframes e3pulse{0%,100%{filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}35%{filter:drop-shadow(0 0 20px rgba(240,214,150,.95))}}
-/* 弹窗外框 */
 .e3-modal{position:fixed;inset:0;z-index:100003;background:rgba(4,7,14,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px;animation:e3fade .28s ease-out}
 .e3-modal.out{opacity:0;transition:opacity .25s}
 @keyframes e3fade{from{opacity:0}to{opacity:1}}
@@ -1480,7 +1311,6 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 @keyframes e3pop{from{transform:translateY(14px) scale(.98);opacity:.5}to{transform:none;opacity:1}}
 .e3-x{position:absolute;top:12px;right:14px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.06);color:#555;font-size:21px;line-height:32px;text-align:center;cursor:pointer;z-index:5}
 .e3-x:hover{background:rgba(0,0,0,.14);color:#222}
-/* 新闻：对折报纸的头版，底下压着一份 */
 .e3-stack{position:relative;perspective:1800px;width:min(760px,90vw);margin:30px 50px 50px 0}
 .e3-under{position:absolute;left:6%;top:7%;width:100%;height:100%;background:linear-gradient(160deg,#ede6d6,#dcd3bf);transform:rotateX(10deg) rotateZ(3.5deg);box-shadow:0 30px 60px rgba(0,0,0,.55);overflow:hidden}
 .e3-under .mh2{position:absolute;right:40px;top:22px;font-family:"Songti SC","SimSun",serif;font-size:30px;color:rgba(158,27,27,.5);letter-spacing:10px}
@@ -1500,7 +1330,6 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 .e3-tx p{font-size:14px;line-height:1.9;color:#222;text-align:justify;margin:0;text-indent:2em}
 .e3-pc{font-size:11px;color:#777;margin-top:6px}
 .e3-news .e3-x{top:20px;right:40px;background:#fff;color:#444;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-/* 贺卡：画的封面合着居中，往左翻开成两页，中间一道折痕 */
 .e3-cardm .e3-box{background:none}
 .e3-cardm .e3-x{top:-46px;right:0;background:rgba(255,255,255,.14);color:#fff}
 .e3-cardm .e3-x:hover{background:rgba(255,255,255,.26);color:#fff}
@@ -1536,14 +1365,8 @@ a.spl-item{display:block;color:inherit;text-decoration:none}
 @media (max-width:820px){.e3-cols{flex-direction:column}.e3-ph{min-height:180px}.e3-mh{font-size:34px}.e3-hdr h3{font-size:24px}.e3-epi{gap:30px}}
 @media (max-width:760px){.e3-book{height:auto;min-height:64vh;transform:none;animation:none}.e3-cover,.e3-crease{display:none}.e3-pg-r{position:relative;width:100%;min-height:64vh;border-radius:6px}}
 @media (prefers-reduced-motion: reduce){.e3-met,.e3-cm{display:none}.e3-book{animation:none;transform:none}.e3-cover{animation:none;transform:rotateY(-180deg)}.e3-crease{animation:none;opacity:1}.e3-msg p{animation:none;opacity:1}.e3-box,.e3-modal,.e3-obj.pulse .e3-envo{animation:none}.e3-npx .t,.e3-envo,.e3-envo .card{transition:none}}
-
-/* V3.99f：只加粗、不能点了复制的字（^^…^^） */
 b.hb{font-weight:700;color:inherit}
-
-/* V3.99g：彩蛋卡片是真链接（新窗口打开），样子和普通搜索结果一样 */
 a.xr.xegg{display:block;text-decoration:none;color:inherit}
-
-/* V3.99j：警务通 忘记密码 → 密保问题。提示（左）和「忘记密码？」／「返回登录」（右）在按钮下面同一行，和输入框两边对齐；提示出来不挪链接 */
 .login .fgt-row{display:flex;align-items:baseline;gap:12px;margin-top:8px;min-height:20px}
 .login .fgt-row .err{margin:0;text-align:left}
 .login .fgt-row .fgt{margin-left:auto;font-size:13px;color:#1d4e89;cursor:pointer;white-space:nowrap}
@@ -1552,25 +1375,16 @@ a.xr.xegg{display:block;text-decoration:none;color:inherit}
 .login .fgt-id{font-size:13px;color:#555}
 .login .fgt-q{margin:4px 0 2px;font-size:14px;color:#222;line-height:1.6}
 .login .fgt-ql{display:block;font-size:12.5px;color:#777;margin-bottom:1px}
-
-/* V3.99m：灯塔加速器官网，装好以后的按钮（不能再点） */
 .vpn-site .btn.off{background:#b9c2cc;border-color:#b9c2cc;color:#fff;cursor:default;pointer-events:none}
-
-/* V3.99n：微博里带缩略图和简介的网页卡片（阿冰 2024-10-12 小破站开张） */
 .wb-linkcard.rich{padding:0;gap:0;align-items:stretch;overflow:hidden;max-width:470px;background:#f7f7f7;border-color:#ebebeb}
 .wb-linkcard.rich .wb-lth{width:88px;min-height:84px;flex:none;background:#ddd center/cover no-repeat}
 .wb-linkcard.rich .wb-lb{padding:11px 13px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .wb-linkcard.rich .wb-lt{font-size:14.5px;font-weight:600;color:#333}
 .wb-linkcard.rich .wb-ld{display:block;font-size:12.5px;color:#888;line-height:1.5}
 .wb-linkcard.rich .wb-lu{display:block;font-size:12px;color:#507daf}
-/* V3.99n：诊所咨询师卡片里的 b 是 19px 的名字样式；只加粗（b.hb）的线索句保持正文字号和颜色，只是加粗 */
 .sk-clinic .ct-card b.hb{font-size:inherit;color:inherit;letter-spacing:0}
-
-/* V3.99r：微博正文里的页面链接（入口，比如"@写字的沈老师"）保持蓝色、不要下划线；督导视图的"不加粗"外壳里，只加粗的线索照常加粗 */
 .wb-text a.lk{text-decoration:none}
 .nobold .hb,.nobold .hb *{font-weight:700 !important}
-
-/* V3.99z：outmail.lc 右上角头像能点，弹出账户卡片（像真的 Outlook 账户管理器） */
 .ol-mew{position:relative;display:inline-flex}
 .ol-me[data-act]{cursor:pointer}
 .ol-me[data-act]:hover{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
@@ -1582,8 +1396,6 @@ a.xr.xegg{display:block;text-decoration:none;color:inherit}
 .ol-mc-body b{font-size:14px;word-break:break-all}
 .ol-mecard .ol-me.big{width:64px;height:64px;font-size:22px;border:none;color:#fff;flex:none}
 .ol-mc-sub{font-size:12.5px;color:#616161;margin-top:3px}
-
-/* V2.10：首页卡片的小字说明；团队页最后的"成员专区"；侧栏"已预约？登录来访者中心"按钮 */
 .sk-clinic .ch-team .ch-sub{margin:6px 0 12px;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.85)}
 .sk-clinic .ct-staff{display:flex;align-items:center;gap:16px;margin-top:14px;padding:16px 22px;border:1.5px dashed #c9d8cf;border-radius:16px;background:#f3f6f4;color:#5f7268;cursor:pointer}
 .sk-clinic .ct-staff:hover{background:#edf3ef}
@@ -1593,8 +1405,6 @@ a.xr.xegg{display:block;text-decoration:none;color:inherit}
 .sk-clinic .ct-staff .go{margin-left:auto;font-size:14px;color:#3d7a5c;font-weight:600;white-space:nowrap}
 .sk-clinic .ck-sc-btn{display:block;margin-top:12px;text-align:center;padding:8px 0;border-radius:18px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 .sk-clinic .ck-sc-btn:hover{background:rgba(255,255,255,.26)}
-
-/* V2.21z6：开场页、结局三最下面的作者信息（照《柳林雨夜》开场页） */
 .cr-foot{width:560px;max-width:calc(100% - 32px);margin:22px auto 44px;text-align:center;cursor:default}
 .cr-foot.end{margin-top:34px;padding-top:26px;border-top:1px solid rgba(255,255,255,.08)}
 .cr-foot .cr-hint{margin:0;font-size:12.5px;line-height:1.6;color:#8b97a8}
@@ -1602,7 +1412,7 @@ a.xr.xegg{display:block;text-decoration:none;color:inherit}
 .cr-foot .cr-card{display:flex;gap:18px;align-items:center;margin:20px 0 0;padding:16px 18px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px}
 .cr-foot .cr-qr{width:104px;height:104px;flex:none;border-radius:8px;background:#fff}
 .cr-foot .cr-by{margin:0 0 6px;font-size:16px;line-height:1.5;font-weight:700;color:#eef2f8;display:flex;align-items:center;gap:8px}
-.cr-foot .cr-av{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover}   /* V2.21z11：作者头像 */
+.cr-foot .cr-av{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover}
 .cr-foot .cr-txt{margin:0 0 10px;font-size:13.5px;line-height:1.6;color:#aab4c3}
 .cr-foot .cr-id{margin:0;font-size:13.5px;line-height:1.6;color:#cfd6e0}
 .cr-foot .cr-id b{font-family:Consolas,"Courier New",monospace;letter-spacing:.06em;color:#fff;font-weight:700}
@@ -1613,8 +1423,6 @@ a.xr.xegg{display:block;text-decoration:none;color:inherit}
 .cr-foot .cr-works a{margin:0 6px;color:#8fc1ff;text-decoration:none;cursor:pointer}
 .cr-foot .cr-works a:hover{text-decoration:underline}
 .cr-foot .cr-fine{margin:14px 0 0;font-size:12px;line-height:1.7;color:#6f7b8c}
-
-/* V2.21z10：暗格最后一篇《？？？》（后台里的加密文章；两个小锁标出开到第几道；答错只晃锁） */
 .brq{max-width:680px}
 .brq-lks{display:flex;gap:6px;margin:2px 0 14px}
 .brq-lk{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;border-radius:6px;border:1px solid #dde2e8;background:#f6f7f9;font-size:14px;line-height:1;opacity:.55;cursor:default;user-select:none}
@@ -1627,37 +1435,29 @@ a.xr.xegg{display:block;text-decoration:none;color:inherit}
 .brq-form input:focus{border-color:var(--acc)}
 .brq-ghost i{display:block;height:10px;margin:14px 0;border-radius:4px;background:#eef1f5}
 .brq-ghost i:nth-child(6n+1){width:94%}.brq-ghost i:nth-child(6n+2){width:88%}.brq-ghost i:nth-child(6n+3){width:96%}.brq-ghost i:nth-child(6n+4){width:80%}.brq-ghost i:nth-child(6n+5){width:91%}.brq-ghost i:nth-child(6n){width:72%}
-.spl.adm2 .spl-main .brq-note{margin:18px 0 0 26px;padding-top:12px;border-top:1px solid #eef1f5;color:#8a94a3;font-size:13px;line-height:1.9;text-wrap:balance}   /* 和暗格原来的灰色小字（.spl-note）一样：13 号、行高 1.9、不加字距 */   /* V2.21z10b：要压过 .spl.adm2 .spl-main p（暗格正文的段落样式），不然会变成正文的字号和颜色；窄窗口换行时两行差不多长，不留单字 */
+.spl.adm2 .spl-main .brq-note{margin:18px 0 0 26px;padding-top:12px;border-top:1px solid #eef1f5;color:#8a94a3;font-size:13px;line-height:1.9;text-wrap:balance}
 .spl.adm2 .spl-main .brq>p.muted{color:#7a8594;font-size:14px}
-.spl.adm2 .spl-main .brq-note span{white-space:nowrap}   /* 只在逗号、冒号后面换行 */   /* "这篇文章已加密。""要先解开上一篇。"用浅灰 */
-
-.brq>.brq-lks,.brq>.muted,.brq>.brq-form,.brq>.brq-ghost,.brq>.brq-note{margin-left:26px}   /* 和正文（.doc-blogadmin 左内边距 26px）对齐 */
-
-/* ===== V2.22（用户定）：竖版。只在 html.pt 下生效（页面宽 < 1024 且高 > 宽）；横版没有 pt 标记，下面一条都不起作用 ===== */
-/* 许禾的桌面：程序窗口占满整屏 */
+.spl.adm2 .spl-main .brq-note span{white-space:nowrap}
+.brq>.brq-lks,.brq>.muted,.brq>.brq-form,.brq>.brq-ghost,.brq>.brq-note{margin-left:26px}
 html.pt .wwrap{left:0!important;top:0!important;width:100%!important;height:100%!important;min-width:0;min-height:0}
 html.pt .wwrap .win{border-radius:0;box-shadow:none}
 html.pt .wwrap>.wr-h,html.pt .titlebar .tb-max{display:none}
-/* 微信：列表和聊天分开看 */
 html.pt .wx-bar{display:none}
 html.pt .wx.pt-list .wx-main{display:none}
 html.pt .wx.pt-list .wx-listpane{width:auto;flex:1;border-right:0}
 html.pt .wx.pt-chat .wx-listpane{display:none}
 html.pt .wx-head{padding:0 12px}
 html.pt .wx-back{font-size:26px;line-height:1;color:#333;cursor:pointer;padding:0 8px 2px 2px}
-/* DeepSeek：左边栏只留会话，排到顶上一行 */
 html.pt .dshx{flex-direction:column}
 html.pt .dshx aside{width:auto;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid #26282c}
 html.pt .dshx aside>*:not(.sx){display:none}
 html.pt .dshx aside>.sx{flex:none;white-space:nowrap;padding:6px 12px}
-/* 左侧菜单的网页（暗格、来访者中心、警务通、员工系统）：菜单放到上面 */
 html.pt .spl{flex-direction:column}
 html.pt .spl-side{width:auto;border-right:0;border-bottom:1px solid #ececec;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0 8px}
 html.pt .spl-side>.spl-h,html.pt .spl-side>.spl-note{grid-column:1/-1}
 html.pt .spl-main{padding:16px 16px 32px}
 html.pt .sys-body{flex-direction:column;gap:12px;margin:12px auto;padding:0 12px}
 html.pt .sys-nav{width:auto;position:static}
-/* Outlook：先看列表，点开一封再看正文 */
 html.pt .ol-rail{display:none}
 html.pt .ol-mainrow{flex-direction:column}
 html.pt .ol-folders{width:auto;border-right:0;border-bottom:1px solid #e0e0e0;display:flex;flex-wrap:wrap;gap:2px 4px;padding:6px}
@@ -1669,40 +1469,27 @@ html.pt .ol.pt-list.pt-empty .ol-reader{display:block}
 html.pt .ol.pt-read .ol-list,html.pt .ol.pt-read .ol-folders{display:none}
 html.pt .ol-read{padding:14px 16px 24px}
 html.pt .ol-back{display:inline-block;margin:0 0 10px;color:#0f6cbd;cursor:pointer;font-size:15px}
-/* 结局：两边留出边距 */
 html.pt .ending,html.pt #app>.ending{padding-left:20px;padding-right:20px}
-/* 任务栏 */
 html.pt .taskbar{padding:0 10px}
 html.pt .taskbar .who{display:none}
 html.pt .taskbar .tb-reset{margin-left:0}
-/* 微博顶栏 */
 html.pt .sh-weibo .wb-nav,html.pt .sh-weibo .wb-me i{display:none}
 html.pt .sh-weibo .wb-sbox{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 警务通、员工系统的页头 */
 html.pt .sys-bar{padding:0 12px;gap:8px}
 html.pt .sys-brand>span,html.pt .sys-acct-n{display:none}
 html.pt .sys-out{white-space:nowrap}
-/* 开场页、结局三的作者卡片：手机宽度上下排 */
 @media (max-width:520px){html.pt .cr-foot .cr-card{flex-direction:column;text-align:center}html.pt .cr-foot .cr-by{justify-content:center}}
-/* 网页地址栏：收藏夹只留图标 */
 html.pt .pg-bar{gap:6px;padding:7px 8px}
 html.pt .pg-bar .pg-favs{font-size:0;gap:0;padding:4px 6px}
-/* 钓友帖：作者那一栏窄一点，话题卡片跟着宽度走 */
 html.pt .bbs-u{width:84px;padding:12px 6px}
 html.pt .bbs-c{padding:10px 12px 12px}
 html.pt .wx-card{width:auto;max-width:100%;box-sizing:border-box}
-/* 诊所官网：页脚一栏；服务卡片手机上一栏 */
 html.pt .sk-clinic .ck-fcols{grid-template-columns:1fr;gap:18px}
 @media (max-width:600px){html.pt .ch-cards{grid-template-columns:1fr}}
-/* 诊所文章末尾的提示框：窄屏上图标在上、字在下 */
 @media (max-width:600px){html.pt .sk-clinic .ck-endnote{flex-direction:column;padding:16px}}
-/* Outlook 顶栏：竖版去掉装饰图标，搜索框不再空出左边 120 像素 */
 html.pt .ol-top .ol-waffle,html.pt .ol-top .ol-tools{display:none}
 html.pt .ol-top .ol-search{margin-left:auto;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
-/* 小破站顶栏：放不下时导航换到下一行 */
 html.pt .blg-hd-in{flex-wrap:wrap;row-gap:6px;padding:16px 16px 12px}
-
-/* V2.23：作者区的作品集横幅（背景是个站首屏截图，文字在左、图在右）；DeepSeek 彩蛋卡片的缩略图 */
 .cr-foot .cr-home{display:flex;align-items:center;position:relative;overflow:hidden;height:200px;margin:22px 0 0;text-align:left;text-decoration:none;color:inherit;border-radius:14px;border:1px solid rgba(242,211,138,.5);background:#0c111d right 38%/auto 150% no-repeat;box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer}
 .cr-foot .cr-home::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c111d 0%,rgba(12,17,29,.96) 42%,rgba(12,17,29,.35) 72%,rgba(12,17,29,0) 100%)}
 .cr-foot .cr-home-in{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 28px;max-width:64%}
@@ -1714,4 +1501,4 @@ html.pt .blg-hd-in{flex-wrap:wrap;row-gap:6px;padding:16px 16px 12px}
 .cr-foot.end .cr-home{margin-top:20px}
 a.xr.xegg.has-img{overflow:hidden}
 a.xr.xegg .xim{float:right;width:120px;height:68px;object-fit:cover;border-radius:6px;margin:2px 0 4px 12px}
-@media (max-width:520px){html.pt .cr-foot .cr-home{flex-direction:column;align-items:stretch;height:auto;background:rgba(255,255,255,.05)!important;border-color:rgba(242,211,138,.4);box-shadow:none;padding:16px 16px 18px}html.pt .cr-foot .cr-home::before{display:none}html.pt .cr-foot .cr-home::after{content:"";order:-1;display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--home-img) center/cover no-repeat}html.pt .cr-foot .cr-home-in{max-width:none;padding:14px 0 0;align-items:center;text-align:center}html.pt .cr-foot .cr-home b{font-size:19px}html.pt .cr-foot .cr-home i{margin-top:12px}html.pt a.xr.xegg .xim{width:96px;height:54px}}   /* V2.23b：手机上和小红书卡片一样上下排——图在上（16:9 不变形），字和按钮居中在下 */
+@media (max-width:520px){html.pt .cr-foot .cr-home{flex-direction:column;align-items:stretch;height:auto;background:rgba(255,255,255,.05)!important;border-color:rgba(242,211,138,.4);box-shadow:none;padding:16px 16px 18px}html.pt .cr-foot .cr-home::before{display:none}html.pt .cr-foot .cr-home::after{content:"";order:-1;display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--home-img) center/cover no-repeat}html.pt .cr-foot .cr-home-in{max-width:none;padding:14px 0 0;align-items:center;text-align:center}html.pt .cr-foot .cr-home b{font-size:19px}html.pt .cr-foot .cr-home i{margin-top:12px}html.pt a.xr.xegg .xim{width:96px;height:54px}}
