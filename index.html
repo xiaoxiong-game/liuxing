@@ -13,5 +13,6 @@
 <script src="js/v2/data-v2.js"></script>
 <script src="js/v2/photos-v2.js"></script>
 <script src="js/v2/app-v2.js"></script>
+<script>(()=>{try{if(top!==window)return;const k='bear.liuxing.until',m=new URLSearchParams(location.search).get('stats_test'),now=Date.now();if(m==='0'){sessionStorage.removeItem(k);return}let t=Number(sessionStorage.getItem(k));if(m==='1')t=now+3600000;else if(!(t>now)&&document.referrer.startsWith(location.origin+'/liuxing/')&&location.pathname.endsWith('.html')){const key='bear.launch.'+location.pathname,x=JSON.parse(localStorage.getItem(key));if(x&&now>=x[0]&&now-x[0]<10000){t=x[1];localStorage.removeItem(key)}}if(!(t>now))return;sessionStorage.setItem(k,String(t));const s=document.createElement('script');s.dataset.statsUntil=String(t);s.async=true;s.fetchPriority='low';s.src='game-test-v1.js';document.head.appendChild(s)}catch{}})()</script>
 </body>
 </html>
