@@ -1,5 +1,3 @@
-﻿/* 网站主题：qcsys —— 文渊档案数字化加工管理系统（企业内部管理后台）。规则都写在 .sk-qcsys 下面 */
-
 .sk-qcsys { --qx-side: #0f1b2d; --qx-side2: #16253c; --qx-top: #0b1524; --qx-pri: #2563eb; --qx-bg: #f0f2f5; --qx-line: #e5e8ef; --qx-ink: #1f2937; --qx-sub: #6b7280;
   display: flex; flex-direction: column; background: var(--qx-bg); color: var(--qx-ink); font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.6; container-type: inline-size; }
 .sk-qcsys > * { flex-shrink: 0; }
@@ -8,8 +6,6 @@
 .sk-qcsys .qc { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; font-size: 14px; color: var(--qx-ink); }
 .sk-qcsys svg { display: block; }
 .sk-qcsys .qx-ic { width: 18px; height: 18px; flex: none; }
-
-/* ---------- 顶栏 ---------- */
 .sk-qcsys .qc-top { flex: none; height: 54px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 0; background: var(--qx-top); color: #e5edf8; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); position: relative; z-index: 2; }
 .sk-qcsys .qx-brand { width: 220px; height: 54px; flex: none; display: flex; align-items: center; gap: 10px; padding-left: 20px; box-sizing: border-box; background: var(--qx-side); border-right: 1px solid rgba(255, 255, 255, .06); }
 .sk-qcsys .qx-logo svg { width: 30px; height: 30px; }
@@ -23,8 +19,6 @@
 .sk-qcsys .qc-user i { background: #ef4444; color: #fff; border-radius: 9px; padding: 0 5px; font-style: normal; font-size: 11px; line-height: 16px; display: inline-block; margin-left: 1px; vertical-align: 6px; }
 .sk-qcsys .qx-out { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #c8d4e6; padding: 4px 10px; border-radius: 4px; border-left: 1px solid rgba(255, 255, 255, .14); cursor: default; white-space: nowrap; }
 .sk-qcsys .qx-out .qx-ic { width: 16px; height: 16px; }
-
-/* ---------- 布局 ---------- */
 .sk-qcsys .qc-wrap { flex: 1; min-height: 0; display: flex; }
 .sk-qcsys .qc-menu { width: 220px; flex: none; box-sizing: border-box; background: linear-gradient(180deg, var(--qx-side), var(--qx-side2)); border: 0; padding: 12px 0; overflow-y: auto; }
 .sk-qcsys .qc-menu a { display: flex; align-items: center; gap: 10px; margin: 2px 10px; padding: 9px 14px; border-radius: 6px; color: #aab8cc; cursor: pointer; font-size: 14px; text-decoration: none; }
@@ -38,8 +32,6 @@
 .sk-qcsys .qc-main > p.small { margin: 0 0 12px; color: var(--qx-sub); font-size: 13px; }
 .sk-qcsys .qc-main a { color: var(--qx-pri); cursor: pointer; text-decoration: none; }
 .sk-qcsys .qc-main a:hover { text-decoration: underline; }
-
-/* 工作台 */
 .sk-qcsys .qc-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
 .sk-qcsys .qc-card { position: relative; background: #fff; border: 0; border-radius: 8px; padding: 18px 20px 16px 84px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); min-height: 76px; }
 .sk-qcsys .qc-card b { font-weight: 500; color: var(--qx-sub); font-size: 13px; }
@@ -52,8 +44,6 @@
 .sk-qcsys .qc-panel { background: #fff; border: 0; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
 .sk-qcsys .qc-panel h3 { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--qx-line); font-size: 15px; }
 .sk-qcsys .qc-panel p { margin: 6px 0; color: #374151; }
-
-/* 表格 */
 .sk-qcsys .qc-tbl { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0 0 12px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); font-size: 13.5px; }
 .sk-qcsys .qc-tbl th, .sk-qcsys .qc-tbl td { border: 0; border-bottom: 1px solid #eef0f4; padding: 11px 16px; text-align: left; vertical-align: top; }
 .sk-qcsys .qc-tbl th { background: #f7f8fa; color: #4b5563; font-weight: 600; font-size: 13px; }
@@ -68,15 +58,11 @@
 .sk-qcsys .qc-h { margin: 0 0 12px; font-size: 17px; font-weight: 700; color: var(--qx-ink); padding-left: 10px; border-left: 4px solid var(--qx-pri); line-height: 1.3; }
 .sk-qcsys .qc-main h4 { margin: 14px 0 8px; font-size: 14px; color: var(--qx-ink); }
 .sk-qcsys .qc-main .res { background: #fff; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); cursor: pointer; }
-
-/* 检索 */
 .sk-qcsys #jzsearch { flex-direction: row; max-width: none; gap: 10px; background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); margin-bottom: 14px; }
 .sk-qcsys #jzsearch input { flex: 1; width: auto; height: 36px; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 12px; font-size: 14px; outline: none; }
 .sk-qcsys #jzsearch input:focus { border-color: var(--qx-pri); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
 .sk-qcsys .btn { background: var(--qx-pri); border-radius: 6px; height: 36px; padding: 0 22px; font-size: 14px; }
 .sk-qcsys .btn:hover { background: #1d4ed8; }
-
-/* 消息 */
 .sk-qcsys .qc-msg { position: relative; background: #fff; border: 0; border-radius: 8px; padding: 14px 18px 12px 64px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
 .sk-qcsys .qc-msg b { font-size: 14.5px; }
 .sk-qcsys .qc-msg > span:not(.qx-mic) { float: right; color: #9aa3b2; font-size: 12px; }
@@ -84,8 +70,6 @@
 .sk-qcsys .qx-mic { position: absolute; left: 18px; top: 16px; width: 32px; height: 32px; border-radius: 50%; background: #e0ecff; color: var(--qx-pri); display: flex; align-items: center; justify-content: center; }
 .sk-qcsys .qc-lock { background: #fff; border-radius: 8px; padding: 46px 20px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); color: #4b5563; }
 .sk-qcsys .qc-lock .post { display: inline-block; margin-top: 10px; background: var(--qx-pri); color: #fff; border: 0; border-radius: 6px; padding: 8px 20px; }
-
-/* ---------- 扫描件查看器 ---------- */
 .sk-qcsys .qc-doc { background: #525659; border-radius: 8px; overflow: hidden; margin: 0 0 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 .sk-qcsys .qc-vbar { display: flex; align-items: center; gap: 14px; justify-content: flex-start; margin: 0; background: #323639; border: 0; color: #e8eaed; padding: 8px 14px; font-size: 13px; }
 .sk-qcsys .qc-vbar b { display: flex; align-items: center; gap: 8px; font-weight: 500; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -111,8 +95,6 @@
 .sk-qcsys .qx-stage .scan p { margin: 0 0 1em; }
 .sk-qcsys .qx-stage .scan.locked { color: #6b6b6b; background: #e7e7e7; text-align: center; }
 .sk-qcsys .qc-doc > .scan { margin: 16px; }
-
-/* ---------- 登录页 ---------- */
 .sk-qcsys.qx-is-login { background: radial-gradient(ellipse 60% 70% at 20% 30%, rgba(37, 99, 235, .45), transparent 70%), radial-gradient(ellipse 50% 60% at 85% 85%, rgba(14, 165, 233, .28), transparent 70%), linear-gradient(160deg, #0b1524, #10223f 60%, #0b1524); }
 .sk-qcsys.qx-is-login .qc { background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px); background-size: 36px 36px; overflow-y: auto; }
 .sk-qcsys.qx-is-login .qc-top { background: transparent; box-shadow: none; padding-left: 24px; }
@@ -128,8 +110,6 @@
 .sk-qcsys #jzlogin .err { order: 10; margin: 10px 0 0; font-size: 13px; line-height: 1.6; }
 .sk-qcsys .qc-login .small { margin: 14px 0 0; text-align: center; color: #9aa3b2; font-size: 12px; }
 .sk-qcsys.qx-is-login .qc-foot { color: #7d8ba1; padding: 16px 0 18px; text-align: center; font-size: 12px; }
-
-/* ---------- 窄窗口（游戏内浏览器） ---------- */
 @container (max-width: 1100px) {
   .sk-qcsys .qc-proj { display: none; }
   .sk-qcsys .qc-menu, .sk-qcsys.qx-is-app .qx-brand { width: 180px; }
