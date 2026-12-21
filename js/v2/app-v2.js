@@ -1,8 +1,3 @@
-/* 《冬夜流星》第二版 · 可玩版本引擎
- * 数据：window.YD2（js/v2/data-v2.js，由 yuanding-graph/build-game-v2.cjs 生成）
- * 页面、跳转、线索都来自页面模型（model-v2.cjs）：
- *   点＝链接；搜＝搜索框；输＝登录、密码、地址栏、页面上的小锁；触发＝剧情事件；下载＝安装加速器；提交＝报警
- */
 (function () {
   'use strict';
   const D = window.YD2, C = D.cfg, N = D.N;
@@ -13,47 +8,40 @@
   let S;
   try { S = Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = def(); }
   let LAST_SAVED = '';
-  /* V2.21z：存档合并——几个标签页同时开着时，各存各的会互相覆盖（网页标签手里的旧存档把桌面刚记下的"通知已发"冲掉，同一条通知弹两次）。
-     现在每次存档先读最新的存档，只把这个标签页自己改过的地方（和上次读到的存档比）写上去，别的标签页改的都留着 */
   const jcopy = v => JSON.parse(JSON.stringify(v));
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function merge3(base, mine, theirs) {
     if (isObj(mine) && isObj(theirs)) { const b = isObj(base) ? base : {}; const out = {}; for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs), ...Object.keys(b)])) { const v = merge3(b[k], mine[k], theirs[k]); if (v !== undefined) out[k] = v; } return out; }
-    return JSON.stringify(mine) === JSON.stringify(base) ? theirs : mine;   /* 这个标签页没改过的，用最新存档里的；改过的，用自己的 */
+    return JSON.stringify(mine) === JSON.stringify(base) ? theirs : mine;
   }
   function applyInPlace(dst, src) { for (const k of Object.keys(dst)) if (!(k in src)) delete dst[k]; for (const k of Object.keys(src)) { if (isObj(dst[k]) && isObj(src[k])) applyInPlace(dst[k], src[k]); else dst[k] = src[k]; } }
-  let BASE = jcopy(S);   /* 上次读到（或写下）的存档 */
+  let BASE = jcopy(S);
   const save = () => { try { const raw = localStorage.getItem(KEY); if (raw && raw !== LAST_SAVED) { try { applyInPlace(S, merge3(BASE, jcopy(S), Object.assign(def(), JSON.parse(raw)))); } catch (e) { } } const j = JSON.stringify(S); BASE = JSON.parse(j); if (j === LAST_SAVED) return; LAST_SAVED = j; localStorage.setItem(KEY, j); } catch (e) { } };
-  /* 整页模式：#/p/页面，在玩家自己的浏览器标签页里只显示这一个网页 */
   const PAGE = () => /^#\/p\//.test(location.hash);
-  const REVIEW = () => /^#\/end\/E[123]$/.test(location.hash) && /^(127\.0\.0\.1|localhost|192\.168\.\d+\.\d+)$/.test(location.hostname);   /* V2.33：审阅结局只在本机和局域网能用；线上（github.io）输 #/end/E1 不会直接看到结局 */
-  const PT = () => document.documentElement.classList.contains('pt');   /* V2.22：竖版标记（只由下面的 ptApply 挂上、拿掉） */
-  const OLREAD = {};   /* V2.22：竖版的 Outlook 正在读哪封（只在这个标签页里记，不进存档） */   /* 审阅结局：#/end/E1 等，直接看结局正文，不动存档 */
+  let INLINE_BR = false; const BRWIN = () => !!document.querySelector('#app .wwrap[data-app="br"]');
+  const PT = () => document.documentElement.classList.contains('pt');
+  const OLREAD = {};
   const pageId = () => decodeURIComponent(location.hash.replace(/^#\/p\//, '').split(/[/?]/)[0]);
-  let OPENED_AT = 0;   /* V2.21z2：这个标签页刚新开了一个标签页（马上要退到后台），1.2 秒内的通知留给新标签页弹 */
+  let OPENED_AT = 0;
   function openReal(id) { S.seen[id] = 1; save(); OPENED_AT = Date.now(); const w = window.open(location.href.split('#')[0] + '#/p/' + encodeURIComponent(id), '_blank'); if (!w) { OPENED_AT = 0; toast('浏览器拦截了新标签页，请允许本页弹出窗口。'); } }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const half = s => String(s == null ? '' : s).replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, ' ');
   const nz = s => half(s).trim().toLowerCase().replace(/[\s·•・]/g, '');
-
-  /* ---------- 跳转关系 ---------- */
   const OUT = {}, IN = {};
   for (const e of D.E) { (OUT[e[0]] = OUT[e[0]] || []).push(e); IN[e[1]] = e; }
   const ek = e => e[0] + '>' + e[1];
   const title = id => (D.text[id] && D.text[id].title) || (N[id] ? N[id].name : id);
   const short = id => title(id).replace(/（[^）]*）$/, '');
-
-  /* ---------- 剧情触发 ---------- */
   const TRIG = {
-    W9: () => !!S.seen.M1,   /* V3.99f：登进夏语冰的 Outlook 就开（以前还要看过长河钓者——按攻略直接输答案、跳过它的人永远没有报警入口） */
-    R2: () => !!(S.seen.M1 && (S.seen.MY || S.solved['BRL>BRX'])),   /* 结局二：网上报警开通以后，看过余绍辉的 Outlook，或解开《交换杀人》（答案冯长波只在他的邮箱里）（V3.99f） */
-    R3: () => !!(S.seen.M1 && S.m1dSent),   /* 结局三：把夏语冰那封没发出去的信发出去（V3.46）；发信前必须先解开《流星》，它要的几点几分只在园丁信箱（V3.99f：不再要求看过余绍辉邮箱、警务通、园丁信箱） */
-    WMM: () => { const h = S.ds && S.ds.hist ? [].concat(S.ds.hist.ds || [], S.ds.hist.opus || []) : []; return h.some(x => String(x.q || '').replace(/\s/g, '').includes('赵德贵')) || !!S.seen.ZDN; }   /* 搜过赵德贵以后，许禾问了妈妈 */
+    W9: () => !!S.seen.M1,
+    R2: () => !!(S.seen.M1 && (S.seen.MY || S.solved['BRL>BRX'])),
+    R3: () => !!(S.seen.M1 && S.m1dSent),
+    WMM: () => { const h = S.ds && S.ds.hist ? [].concat(S.ds.hist.ds || [], S.ds.hist.opus || []) : []; return h.some(x => String(x.q || '').replace(/\s/g, '').includes('赵德贵')) || !!S.seen.ZDN; }
   };
   function canOpen(id) {
     if (!N[id]) return false;
     if (id === 'D1') return true;
-    if (id === 'WBS') return true;   /* 微博搜索：每个微博页头都能进（进过微博后 Edge 常用网站里也有），是浏览操作 */
+    if (id === 'WBS') return true;
     const e = IN[id]; if (!e) return true;
     const [f, , how] = e;
     if (how === '点') return f === 'D1' || !!S.seen[f];
@@ -64,35 +52,29 @@
     if (how === '提交') return !!S.ends[id];
     return true;
   }
-  const EXIT_TOASTS = { W9: 1, R2: 1, R3: 1 };  /* 报警出口：提示停在屏幕上，点了打开微信里的"澜城公安" */
-  let TRIG_DIRTY = false;   /* V3.94：这一轮有没有新消息（有就重画，红点马上出来） */
-  function toastOnce(k) { const t = C.toasts[k]; if (!t || !t[1] || S.toasts[k]) return; S.toasts[k] = 1; TRIG_DIRTY = true; if (k === 'R2' || k === 'R3') { wxNew('W9'); S.w9At = nowTime(); }   /* 记下服务通知发出的时间，列表上不跟着时钟走 */ if (k === 'WM') wxNew('WMM'); (S.toastAt = S.toastAt || {})[k] = Date.now();   /* 记下发出的时间（V3.70）：新打开的网页标签页据此补弹 */ save(); if (canShowNow()) { SHOWN.add(k); toastFor(k); } }   /* V2.21z：只在正看着的标签页弹（玩家在网页标签里时，许禾桌面不弹，由那个网页标签弹） */
-  /* 弹一条剧情通知（V3.69 抽出来：桌面标签页发出时弹，网页标签页同步到新通知时也弹） */
+  const EXIT_TOASTS = { W9: 1, R2: 1, R3: 1 };
+  let TRIG_DIRTY = false;
+  function toastOnce(k) { const t = C.toasts[k]; if (!t || !t[1] || S.toasts[k]) return; S.toasts[k] = 1; TRIG_DIRTY = true; if (k === 'R2' || k === 'R3') { wxNew('W9'); S.w9At = nowTime(); }    if (k === 'WM') wxNew('WMM'); (S.toastAt = S.toastAt || {})[k] = Date.now();    save(); if (canShowNow()) { SHOWN.add(k); toastFor(k); } }
   function toastFor(k) { const t = C.toasts[k]; if (!t || !t[1] || (S.toastDone || {})[k]) return;
-    S.toastShown = S.toastShown || {}; if (!S.toastShown[k]) { S.toastShown[k] = 1; save(); }   /* V2.21z2：记下已经有标签页弹过，新开的、切回来的标签页就不再补 */
+    S.toastShown = S.toastShown || {}; if (!S.toastShown[k]) { S.toastShown[k] = 1; save(); }
     const goId = EXIT_TOASTS[k] ? 'W9' : k === 'WM' ? 'WMM' : k === 'W2N' ? 'W2' : k === 'MF' ? (canOpen('M1') ? 'M1' : '') : '';
-    if (k === 'MF') toast(t[1], t[0], goId, { k, stay: true, link: '点击打开草稿箱 ›' });   /* 点了真能打开（浏览器新标签页里的草稿箱）；还没登过他的邮箱就只告诉这件事，不能点 */
-    else if (PAGE() && goId) toast(t[1], t[0], '', { k, stay: true, foot: '请回到“许禾的电脑”标签页，在微信里查看。' });   /* V2.21z：网页标签切不回许禾的电脑，不给能点的样子，只说清楚要自己切回去 */
+    if (k === 'MF') toast(t[1], t[0], goId, { k, stay: true, link: '点击打开草稿箱 ›' });
+    else if (PAGE() && goId) toast(t[1], t[0], '', { k, stay: true, foot: '请回到“许禾的电脑”标签页，在微信里查看。' });
     else toast(t[1], t[0], goId, { k, stay: true }); }
-  /* V2.21z：每条剧情通知只弹一次、只在正看着的标签页弹；关掉过的不再弹；新开的、刷新的标签页不再"补弹"（V3.70 的 10 秒补弹去掉了） */
   const SHOWN = new Set();
   const canShowNow = () => document.visibilityState === 'visible' && Date.now() - OPENED_AT > 1200;
-  const pendingToasts = () => Object.keys(S.toasts || {}).filter(k => !(S.toastShown || {})[k] && !(S.toastDone || {})[k] && Date.now() - ((S.toastAt || {})[k] || 0) < 8000);   /* V2.21z2：8 秒内发出、还没有任何标签页弹过的 */
+  const pendingToasts = () => Object.keys(S.toasts || {}).filter(k => !(S.toastShown || {})[k] && !(S.toastDone || {})[k] && Date.now() - ((S.toastAt || {})[k] || 0) < 8000);
   function showToasts(keys) { if (!canShowNow()) return; (keys || []).filter(k => !SHOWN.has(k) && !(S.toastDone || {})[k]).forEach(k => { SHOWN.add(k); toastFor(k); }); }
   function checkTriggers() {
-    if (PAGE()) return;  /* 另开的网页标签不弹提示，留给桌面那个标签页 */
+    if (PAGE()) return;
     if (TRIG.W9()) toastOnce('W9');
-    
     if (TRIG.R2()) toastOnce('R2');
-    if (MAILFIX()) { if (!S.toasts.MF) wxNew('W3'); toastOnce('MF'); }   /* 微软修好：Outlook 通知＋项目群红点 */
+    if (MAILFIX()) { if (!S.toasts.MF) wxNew('W3'); toastOnce('MF'); }
     if (TRIG.R3()) toastOnce('R3');
-    if (S.seen.ZW && !S.toasts.W2N) { wxNew('W2'); toastOnce('W2N'); }   /* 看过长河钓者：室友群 21:41 来新消息（通知＋红点） */
-    if (TRIG.WMM()) { toastOnce('WM'); if (!S.wm) { S.wm = 1; save(); } wmPump(); }   /* 妈妈先来第一条，后面一条一条到 */
-    if (TRIG_DIRTY) { TRIG_DIRTY = false; render(); }   /* V3.94：新消息到了马上重画，微信列表、桌面和任务栏的红点立刻出来 */
+    if (S.seen.ZW && !S.toasts.W2N) { wxNew('W2'); toastOnce('W2N'); }
+    if (TRIG.WMM()) { toastOnce('WM'); if (!S.wm) { S.wm = 1; save(); } wmPump(); }
+    if (TRIG_DIRTY) { TRIG_DIRTY = false; render(); }
   }
-
-  /* ---------- 提示 ---------- */
-  /* V2.21z：一条通知就一条——网页标签里指向许禾电脑的通知不能点（灰字说明要自己切回去）；能点的（真能打开的）才有蓝字；剧情通知（带 k）不重复、关一处全关、点 × 前不自己消失 */
   function toast(msg, from, goId, o) {
     o = o || {};
     let box = $('#v2-toasts'); if (!box) { box = document.createElement('div'); box.id = 'v2-toasts'; document.body.appendChild(box); }
@@ -100,30 +82,26 @@
     const live = !!goId;
     const t = document.createElement('div'); t.className = 'v2-toast' + (live ? ' sticky' : '') + (o.stay && !live ? ' still' : ''); if (o.k) t.setAttribute('data-k', o.k);
     t.innerHTML = (from ? '<b>' + esc(from) + '</b>' : '') + '<span>' + esc(msg).replace(/\n/g, '<br>') + '</span>' + (live ? '<em>' + esc(goId === 'RELOAD' ? '点这里刷新' : (o.link || '点击查看')) + '</em>' : '') + (o.foot ? '<i class="v2-foot">' + esc(o.foot) + '</i>' : '') + '<button type="button" class="v2-tx" title="关闭" aria-label="关闭">×</button>';
-    const done = () => { if (o.k) { S.toastDone = S.toastDone || {}; if (!S.toastDone[o.k]) { S.toastDone[o.k] = 1; save(); } } };   /* 关过、点过：记在存档里，别的标签页的同一条一起收起，以后也不再弹 */
-    t.querySelector('.v2-tx').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); done(); t.classList.add('out'); setTimeout(() => t.remove(), 250); });   /* V3.93：每条通知都能点 × 关掉（不触发"点击查看"） */
+    const done = () => { if (o.k) { S.toastDone = S.toastDone || {}; if (!S.toastDone[o.k]) { S.toastDone[o.k] = 1; save(); } } };
+    t.querySelector('.v2-tx').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); done(); t.classList.add('out'); setTimeout(() => t.remove(), 250); });
     if (goId === 'RELOAD') { t.addEventListener('click', () => location.reload()); box.appendChild(t); return; }
     if (live) { t.addEventListener('click', () => { t.remove(); done();
-        if (goId === 'M1') { S.mailFolder = Object.assign({}, S.mailFolder, { M1: S.m1dSent ? '收件箱' : '草稿' }); save(); }   /* "发送功能已恢复"：信退回到了草稿箱，打开就停在草稿；信已经发出去就停在收件箱 */
-        if (!PAGE() && N[goId] && appOf(goId) === 'br') openReal(goId); else go(goId); }); box.appendChild(t); return; }   /* Q-055：桌面点指向网页的通知，在浏览器里新开标签页；网页标签里 go() 本来就新开 */
-    box.appendChild(t); if (o.stay) return;   /* 剧情通知：点 × 才关 */
+        if (goId === 'M1') { S.mailFolder = Object.assign({}, S.mailFolder, { M1: S.m1dSent ? '收件箱' : '草稿' }); save(); }
+        if (!PAGE() && N[goId] && appOf(goId) === 'br') openReal(goId); else go(goId); }); box.appendChild(t); return; }
+    box.appendChild(t); if (o.stay) return;
     setTimeout(() => t.classList.add('out'), 5200); setTimeout(() => t.remove(), 5800);
   }
-
-  /* 网页标签里点了微信通知（V3.69）：让桌面标签页打开那条消息；能切过去就切（多数浏览器不让），切不过去就提示玩家自己切回去 */
   const CMD_KEY = 'ydv2-cmd';
-  function deskGo(id) { try { localStorage.setItem(CMD_KEY, JSON.stringify({ go: id, t: Date.now() })); } catch (e) {} try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) {} { const a = appOf(id); toast(a === 'wx' ? '请回到“许禾的电脑”标签页，在微信里查看。' : a === 'vpn' ? '请回到“许禾的电脑”标签页，打开灯塔加速器。' : '请回到“许禾的电脑”标签页继续。', a === 'wx' ? '微信' : a === 'vpn' ? '灯塔加速器' : ''); } }   /* V3.99m：不只是微信 */
-  window.addEventListener('storage', e => { if (e.key !== CMD_KEY || !e.newValue || PAGE()) return; try { const c = JSON.parse(e.newValue); if (c && c.go && N[c.go] && Date.now() - (c.t || 0) < 15000) { if (appOf(c.go) === 'wx' && !S.seen.W0) go('W0');   /* 微信还没打开过：先打开微信，再打开那条消息 */ go(c.go); } } catch (err) {} });
-
-  /* ---------- 正文渲染 ---------- */
+  function deskGo(id) { try { localStorage.setItem(CMD_KEY, JSON.stringify({ go: id, t: Date.now() })); } catch (e) {} try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) {} { const a = appOf(id); toast(a === 'wx' ? '请回到“许禾的电脑”标签页，在微信里查看。' : a === 'vpn' ? '请回到“许禾的电脑”标签页，打开灯塔加速器。' : '请回到“许禾的电脑”标签页继续。', a === 'wx' ? '微信' : a === 'vpn' ? '灯塔加速器' : ''); } }
+  window.addEventListener('storage', e => { if (e.key !== CMD_KEY || !e.newValue || PAGE()) return; try { const c = JSON.parse(e.newValue); if (c && c.go && N[c.go] && Date.now() - (c.t || 0) < 15000) { if (appOf(c.go) === 'wx' && !S.seen.W0) go('W0');    go(c.go); } } catch (err) {} });
   function children(id) {
     return (OUT[id] || []).filter(e => e[2] === '点' || (e[2] === '触发' && TRIG[e[1]])).map(e => e[1]);
   }
   const FAVABLE = new Set(['M0']);
   const isFav = id => (S.favs || []).includes(id);
-  const starSVG = on => '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="' + (on ? '#f5b301' : 'none') + '" stroke="' + (on ? '#d39200' : '#6b7684') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>';   /* V3.80：收藏星星，没收藏灰色空心、收藏了金色实心 */
+  const starSVG = on => '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="' + (on ? '#f5b301' : 'none') + '" stroke="' + (on ? '#d39200' : '#6b7684') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   const favStar = id => '<span class="fav-star' + (isFav(id) ? ' on' : '') + '" data-act="fav:' + id + '" role="button" title="' + (isFav(id) ? '从收藏夹中删除' : '添加到收藏夹') + '">' + starSVG(isFav(id)) + '</span>';
-  const listIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';   /* 收藏夹按钮：三道横线，不用星星 */
+  const listIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
   function richText(id, raw, opt) {
     opt = opt || {};
     let s = String(raw || '');
@@ -142,12 +120,11 @@
     }
     let h = esc(s)
       .replace(/\*\*([^*]+?)\*\*/g, (m, x) => '<b class="kw" title="点击复制" data-copy="' + x + '">' + x + '</b>')
-      .replace(/\^\^([^^]+?)\^\^/g, (m, x) => '<b class="hb">' + x + '</b>')   /* V3.99f：只加粗、不能点了复制（不是直接拿去输入的词，比如园丁信箱里那个时间） */
+      .replace(/\^\^([^^]+?)\^\^/g, (m, x) => '<b class="hb">' + x + '</b>')
       .replace(/\u0002(\d+)\u0003([\s\S]*?)\u0006/g, (m, i, a) => '<a class="lk" data-go="' + links[+i] + '">' + a + '</a>' + (FAVABLE.has(links[+i]) ? '<span class="fav-btn' + (isFav(links[+i]) ? ' on' : '') + '" data-act="fav:' + links[+i] + '" title="' + (isFav(links[+i]) ? '从收藏夹中删除' : '添加到收藏夹') + '">' + starSVG(isFav(links[+i])) + (isFav(links[+i]) ? '已收藏' : '收藏') + '</span>' : ''));
     return { html: h, extra };
   }
-  // 父页面已读过就能点（目标页本身的门槛在打开时再检查）
-  const canOpenAfterVisit = k => { const e = IN[k]; if (!e) return true; if (e[2] === '触发') return TRIG[k] ? TRIG[k]() : true; if (e[4] && e[4].pages && !e[4].pages.every(p => S.seen[p])) return false;   /* "看过某页才有"的链接（室友群转来的陶雨微博）：条件没满足就不显示，页尾也不放 */ return true; };
+  const canOpenAfterVisit = k => { const e = IN[k]; if (!e) return true; if (e[2] === '触发') return TRIG[k] ? TRIG[k]() : true; if (e[4] && e[4].pages && !e[4].pages.every(p => S.seen[p])) return false;    return true; };
   function findOutsideBold(s, a) {
     let from = 0;
     while (true) {
@@ -166,20 +143,16 @@
   }
   const AVC = ['#7aa6c2', '#c79b6d', '#8fb98b', '#b38bc2', '#d08b8b', '#6fb3a8', '#a3a3c9'];
   const avColor0 = nm => { let h = 0; for (const ch of String(nm)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AVC[h % AVC.length]; };
-  /* 头像：有图片的用图片（下面两张表），没有图片的按名字取色、取首字；表情头像只剩兜底 */
   const AVEMO = nm => { const t = String(nm); if (/禾/.test(t)) return '🌾'; if (/雨/.test(t)) return '☂️'; if (/冰|博主/.test(t)) return '🌠'; return ''; };
   const avColor = nm => ({ '🌾': '#f4e7c3', '☂️': '#dbe9f6', '🌠': '#1e2b4a' })[AVEMO(nm)] || avColor0(nm);
   const avIn = nm => AVEMO(nm) ? '<span class="av-emo">' + AVEMO(nm) + '</span>' : esc(String(nm).slice(0, 1));
-  /* 头像图片（V3.43）：微信、微博分开——夏语冰微信是流星，微博"阿冰"是念念画的蜡笔灯塔；许禾是《河灯秘事》里的麦穗，高峰是《柳林雨夜旧案》里的那张 */
   const AV_WX = { '许禾': 'xuhe', '陶雨': 'taoyu', '夏语冰': 'xia', '阿冰': 'xia', '小夏': 'xia', '韩青': 'hanqing', '妈妈': 'mom', '高峰': 'gaofeng', '王姐': 'wangjie', '安琪': 'anqi', '彭彭': 'pengpeng' };
   const AV_WB = { '禾禾': 'xuhe', '小雨点点': 'taoyu', '一只夏虫': 'abing_wb', '长河钓者': 'changhe', '朵朵爸爸': 'duoduo', '罗成': 'luocheng', '嘉乐面包': 'jiale', '写字的沈老师': 'shen' };
   const avPic = (nm, wb) => { const k = (wb ? AV_WB : AV_WX)[String(nm).replace(/^@/, '').trim()]; return k ? 'img/avatars/' + k + '.jpg' : ''; };
   const avBg = (nm, wb) => { const p = avPic(nm, wb); return p ? 'background:#ddd url(' + p + ') center/cover' : 'background:' + avColor(nm); };
   const avTx = (nm, wb) => avPic(nm, wb) ? '' : avIn(nm);
-  /* 微信群聊头像：成员头像拼起来（3、4 个拼成两列，5 个拼成三列，和真微信一样） */
   const GROUPS = { G1: ['陶雨', '夏语冰', '许禾'], W2: ['安琪', '彭彭', '陶雨', '许禾'], W3: ['高峰', '王姐', '小夏', '韩青', '许禾'] };
   const groupAv = ms => '<div class="wx-av grp' + (ms.length > 4 ? ' g3' : '') + '">' + ms.map(n => '<span style="' + avBg(n) + '">' + (avPic(n) ? '' : esc(String(n).slice(0, 1))) + '</span>').join('') + '</div>';
-  /* 聊天记录：〔时间〕、［系统消息］、"名字：内容"；许禾自己的消息靠右 */
   function chatHTML(h, opt) {
     opt = opt || {};
     return '<div class="chatlog">' + h.split('\n').map(line => {
@@ -188,23 +161,20 @@
       if (tm) return '<div class="ctime"><span>' + tm[1] + '</span></div>';
       if (/^［[^］]*］/.test(t) || /^\[[^\]]*\]/.test(t)) {
         if (/^［群公告］/.test(t) && opt.pinned) return '';
-        return '<div class="csys"><span>' + t.replace(/^［系统消息］\s*/, '') + '</span></div>';   /* 真微信里只显示那句话，不带"［系统消息］" */
+        return '<div class="csys"><span>' + t.replace(/^［系统消息］\s*/, '') + '</span></div>';
       }
       const m = /^([^：<>\s][^：<>]{0,11}?)：(.*)$/.exec(t);
       if (m) {
         const me = /^许禾/.test(m[1]); const nm = m[1];
-        /* 转发的网页："［链接］来源｜标题"画成微信里的链接卡片，整张卡片可点 */
         const lk = /^［链接］(.*)$/.exec(m[2]);
         if (lk) m[2] = linkCard(lk[1]);
         return '<div class="cmsg' + (me ? ' me' : '') + '"><div class="cav" style="' + avBg(nm) + '">' + avTx(nm) + '</div><div class="cbody">' + (opt.group && !me ? '<div class="cname">' + nm + '</div>' : '') + '<div class="cbub' + (lk ? ' cbub-card' : '') + '">' + m[2] + '</div></div></div>';
       }
-      return '<div class="csys"><span>' + t.replace(/^［系统消息］\s*/, '') + '</span></div>';   /* 真微信里只显示那句话，不带"［系统消息］" */
+      return '<div class="csys"><span>' + t.replace(/^［系统消息］\s*/, '') + '</span></div>';
     }).join('') + '</div>';
   }
-  /* 剧情时间：游戏开始是 11-13 21:12，晚于这个时间的消息要等对应的事件发生后才出现 */
-  const MAILFIX = () => !!S.solved['BRL>BRM'];   /* 微软修好发邮件：解开日记《流星》以后（项目群 23:52）；之前收得到、发不出 */
-  const TIMED = { WMM: [['11月13日 23:16', () => TRIG.WMM()]], W3: [['11月13日 23:52', () => MAILFIX()]], W2: [['11月13日 21:41', () => !!S.seen.ZW]] };   /* 室友群 21:41：看过长河钓者以后，室友为报辅导员捋陶雨的行踪、转来她最后一条微博 */
-  /* 现在几点：游戏开始是 21:12；剧情触发后出现的消息（比如解开《流星》以后，23:52 项目群里说微软修好了）会把电脑右下角的时钟往后拨 */
+  const MAILFIX = () => !!S.solved['BRL>BRM'];
+  const TIMED = { WMM: [['11月13日 23:16', () => TRIG.WMM()]], W3: [['11月13日 23:52', () => MAILFIX()]], W2: [['11月13日 21:41', () => !!S.seen.ZW]] };
   const nowTime = () => { let t = D.meta.time; for (const rules of Object.values(TIMED)) for (const [k, cond] of rules) { const hm = (/(\d{1,2}:\d{2})$/.exec(k) || [])[1]; if (hm && hm.padStart(5, '0') > t.padStart(5, '0') && cond()) t = hm; } return t; };
   function timedText(id) {
     const t = D.text[id]; if (!t) return '';
@@ -214,13 +184,10 @@
       const m = /^〔(.+)〕$/.exec(l.trim());
       if (m) { const r = rules.find(([k]) => m[1].includes(k)); hide = !!(r && !r[1]()); chat = !!(r && id === 'WMM'); n = 0; return !hide; }
       if (hide) return false;
-      if (chat && l.trim()) { n++; return n <= (S.wm || 0); }   /* 妈妈那段：按进度一句一句放出来（互动） */
+      if (chat && l.trim()) { n++; return n <= (S.wm || 0); }
       return true;
     }).join('\n');
   }
-  /* 妈妈的对话（V3.44）：搜过赵德贵以后 23:16 妈妈先来消息；轮到许禾时，她要说的话填在输入框里，点发送（或回车）发出去；
-     轮到妈妈时标题栏显示"对方正在输入…"，1.5～3 秒后一条一条到；不在这个对话里就亮红点。进度存在 S.wm（已经放出来的句数） */
-  const FAST = () => !!(window.YD2GAME && window.YD2GAME.fast);   /* 页面检查用：不真等 */
   const wmLines = () => { const ls = ((D.text.WMM || {}).text || '').split('\n'); const i = ls.findIndex(l => /^〔[^〕]*23:16〕$/.test(l.trim())); return i < 0 ? [] : ls.slice(i + 1).map(x => x.trim()).filter(Boolean); };
   const wmNext = () => { const L = wmLines(), k = S.wm || 0; return k < L.length ? L[k] : null; };
   const wmMine = () => { const x = wmNext(); return !!x && /^许禾：/.test(x); };
@@ -230,7 +197,7 @@
     const x = wmNext(); if (!x || /^许禾：/.test(x)) return;
     wmTyping = true; render();
     const len = x.replace(/^[^：]+：/, '').replace(/\*\*|\^\^/g, '').length;
-    setTimeout(() => { wmTyping = false; S.wm = (S.wm || 0) + 1; wxNew('WMM'); save(); render(); wmPump(); }, FAST() ? 5 : Math.max(1500, Math.min(3000, 900 + len * 45)));
+    setTimeout(() => { wmTyping = false; S.wm = (S.wm || 0) + 1; wxNew('WMM'); save(); render(); wmPump(); }, Math.max(1500, Math.min(3000, 900 + len * 45)));
   }
   function wxInput(id) {
     const tools = '<div class="wx-tools">☺　📁　✂</div>';
@@ -240,7 +207,6 @@
     }
     return '<div class="wx-input off">' + tools + '<div class="wx-ta"><span class="wx-hint">' + esc(NOREPLY[id] || '暂时不用回复') + '</span></div><span class="wx-send">发送(S)</span></div>';
   }
-  /* 会话列表里的预览：最后一条消息、最后的时间 */
   function lastOf(id) {
     const t = D.text[id]; if (!t) return { msg: '', time: '' };
     const lines = timedText(id).split('\n').map(x => x.trim()).filter(Boolean);
@@ -252,17 +218,15 @@
     if (tm) { const a = tm.length === 5 ? [tm[2], tm[3], tm[4]] : [tm[1], tm[2], tm[3]]; tt = (a[0] === '11' && a[1] === '13') ? a[2] : (a[0] + '/' + a[1]); }
     return { msg: msg.length > 18 ? msg.slice(0, 18) + '…' : msg, time: tt };
   }
-  const WXLIST = () => (TRIG.W9() ? ['W9'] : []).concat(['G1', 'W5', 'WTY', 'W2', 'W3', 'WMM']);   /* V2.21z：澜城公安一开通就置顶（排第一个，浅灰底），回到桌面一眼能看到报警入口 */
-  /* V3.94—V3.96：微信未读——没点开过的对话，或者有新消息（室友群、澜城公安、妈妈、项目群；正看着这个对话时来的也算）；红点一直在，直到再点一下这个对话，或者从它切到别的对话 */
+  const WXLIST = () => (TRIG.W9() ? ['W9'] : []).concat(['G1', 'W5', 'WTY', 'W2', 'W3', 'WMM']);
   const NEWKEY = { W2: 'w2New', W9: 'w9New', WMM: 'wmNew', W3: 'w3New' };
   const WXALL = ['G1', 'W5', 'WTY', 'W2', 'W3', 'WMM', 'W9'];
-  const wxRd = () => { if (!S.wxr) { S.wxr = {}; WXALL.forEach(k => { if (S.seen[k]) S.wxr[k] = 1; }); } return S.wxr; };   /* V3.97：玩家在微信列表里点过的对话（老存档：打开过的算点过） */
+  const wxRd = () => { if (!S.wxr) { S.wxr = {}; WXALL.forEach(k => { if (S.seen[k]) S.wxr[k] = 1; }); } return S.wxr; };
   const wxUnread = k => !wxRd()[k] || !!(NEWKEY[k] && S[NEWKEY[k]]);
   const wxAnyUnread = () => WXLIST().some(wxUnread);
   function wxRead(k) { if (!k) return; S.seen[k] = 1; wxRd()[k] = 1; if (NEWKEY[k]) S[NEWKEY[k]] = 0; }
   function wxNew(k) { if (NEWKEY[k]) S[NEWKEY[k]] = 1; }
-  let WX_CLICK = null;   /* V3.97：玩家刚在微信列表里点的是哪个对话（只有这样点开的才算读过） */   /* V3.96：新消息一律加红点——正看着这个对话时来的也加（和正式微信一样） */
-  /* 微信里的聊天都只能看、不能回：输入框置灰，写一句为什么不用回 */
+  let WX_CLICK = null;
   const NOREPLY = { W5: '他不会再回复了', G1: '小雨还没有回复', WTY: '小雨还没有回复' };
   function wechatShell(id) {
     const items = WXLIST().map(k => {
@@ -271,7 +235,7 @@
       const on = k === id || (/^(RT|R0)$/.test(id) && k === 'W9');
       return '<div class="wx-item' + (on ? ' on' : '') + (k === 'W9' ? ' pin' : '') + '" data-go="' + k + '">' + (GROUPS[k] ? groupAv(GROUPS[k]) : '<div class="wx-av' + (k === 'W9' ? ' gov' : '') + '" style="' + (k === 'W9' ? 'background:#1d4e89' : avBg(nm)) + '">' + (k === 'W9' ? '警' : avTx(nm)) + '</div>') + '<div class="wx-it"><div class="wx-r1"><b>' + esc(nm) + '</b><i>' + esc(L.time) + '</i></div><div class="wx-r2">' + esc(L.msg) + '</div></div>' + (wxUnread(k) ? '<span class="dot"></span>' : '') + '</div>';
     }).join('');
-    let main; const wxBack = PT() ? '<span class="wx-back" data-go="W0" title="返回">‹</span>' : '';   /* V2.22：竖版聊天顶上的返回 */
+    let main; const wxBack = PT() ? '<span class="wx-back" data-go="W0" title="返回">‹</span>' : '';
     if (id === 'W0') main = '<div class="wx-empty"><div class="wx-logo">💬</div><p>微信</p></div>';
     else if (id === 'W9') main = '<div class="wx-head">' + wxBack + '<b>澜城公安</b><span class="muted">小程序</span></div><div class="wx-body mini-in">' + SPECIAL.W9() + '</div>';
     else if (/^(RT|R0)$/.test(id)) { const backTo = id === 'R0' ? 'RT' : 'W9'; main = '<div class="wx-head"><span class="mini-back" data-go="' + backTo + '">‹</span><b>澜城公安 · 网上报警</b><span class="muted">小程序</span></div><div class="wx-body mini-in">' + (id === 'RT' ? SPECIAL.RT() : reportHTML()) + '</div>'; }
@@ -288,8 +252,6 @@
     const blocks = h.split(/\n{2,}/);
     return blocks.map((b, i) => '<div class="' + cls + (i === 0 ? ' first' : '') + '">' + b.replace(/\n/g, '<br>') + '</div>').join('');
   }
-
-  /* ---------- 主题与网址 ---------- */
   function themeOf(id) {
     const n = N[id]; const nm = n.name; const a = n.app;
     if (a === '搜索') return (id === 'WBS' || (IN[id] && IN[id][0] === 'WBS')) ? 'weibo' : 'search';
@@ -322,12 +284,8 @@
     blogadmin: () => 'www.yubing.blog.lc/admin', qc: () => 'qc.wenyuan-digital.lc/wyqc/', jwt: () => 'jwt.lcga.gov.lc/', edu: () => 'mail.lcu.edu.lc/', ncnews: id => 'pastweb.lc/' + NC_ARC + '/' + ((NC[id] || {}).url || id.toLowerCase()), plain: id => id.toLowerCase()
   };
   const BROWSER = new Set(['news', 'ncnews', 'weibo', 'zhihu', 'txl', 'forum', 'gov', 'court', 'corp', 'archive', 'vpn', 'clinic', 'mail', 'blog', 'blogadmin', 'qc', 'jwt', 'edu', 'plain']);
-
-  /* ---------- 页面 ---------- */
-  /* 每个页面属于哪个程序：微信（含澜城公安小程序和网上报警）、DeepSeek Harness、灯塔加速器；其余都是网页，在 Edge 里打开 */
   const WXP = ['W0', 'G1', 'W5', 'WTY', 'W2', 'W3', 'WMM', 'W9', 'RT', 'R0'];
   const appOf = id => WXP.includes(id) ? 'wx' : id === 'H0' ? 'ds' : id === 'V0' ? 'vpn' : 'br';
-  /* 页面里的［图片：……］［图片］……【照片】……：画成配图，描述留在图下 */
   const PH_RX = /［图片：(.*?)］|［图片］(.*?)(?=<\/p>|<br>|\n|<\/div>|$)|【照片】(.*?)(?=<\/p>|<br>|\n|<\/div>|$)/g;
   function photos(h) { return h.replace(PH_RX, (m, a, b, c) => { const d = (a != null ? a : b != null ? b : c || '').trim(); if (/^加载失败/.test(strip(d))) return '<span class="ph-fail">🖼 图片加载失败</span>'; const src = window.YD2PH && window.YD2PH.photoSrc ? window.YD2PH.photoSrc(strip(d)) : ''; if (src) return '<span class="ph-img"><img src="' + src + '" alt="' + esc(strip(d)) + '" loading="lazy" data-zoom="' + src + '"></span>'; const svg = window.YD2PH ? window.YD2PH.photoSVG(strip(d)) : ''; return '<figure class="ph">' + svg + '<figcaption>' + d + '</figcaption></figure>'; }); }
   function pageHTML(id) { let h = photos(pageHTML0(id)); const rt = C.redTail && C.redTail[id]; if (rt && h.includes(rt)) h = h.split(rt).join('<span class="red-tail">' + rt + '</span>'); return h; }
@@ -348,7 +306,6 @@
     else body = contentHTML(id);
     return '<div class="site site-' + th + (id === 'F1' ? ' site-bbs' : '') + '">' + siteHead(id, th) + '<div class="pg pg-' + th + '" data-id="' + id + '">' + body + '</div>' + siteFoot(id, th) + '</div>';
   }
-  /* ---------- 版式：把正文里的约定（导航行、【栏目】、· 列表、问答、键：值）排成网页的样子 ---------- */
   const DOCLIKE = new Set(['qc', 'jwt', 'court', 'corp', 'edu', 'mail', 'report', 'blogadmin', 'plain', 'clinicsys']);
   const strip = h => String(h).replace(/<[^>]+>/g, '');
   function fmt(h, th) {
@@ -382,26 +339,20 @@
     return out.join('').replace(/(<div class="gap"><\/div>)+/g, '<div class="gap"></div>');
   }
   const isStat = t => /^(转发|评论|赞|阅读|♡)\s*[\d一-龥]/.test(t) && /\d/.test(t) && t.length < 40;
-  /* 微博头像：有图片的用图片（AV_WB），警方蓝底"警"，匿名用户灰色，其余按名字取色、取首字 */
   const WB_AV = { '长河钓者': ['#2f5d62', '🎣', 1], '城北分局': ['#1d4e89', '警'], '匿名用户': ['#b9b9b9', '匿'], '嘉乐面包': ['#e2b46a', '🥐', 1] };
   const wbAv = (nm, cls) => { const n = String(nm).replace(/^@/, '').trim(); const pic = avPic(n, true); if (pic) return '<span class="' + (cls || 'wb-av') + ' pic" style="background:#ddd url(' + pic + ') center/cover"></span>'; const s = WB_AV[n]; const inner = s ? (s[2] ? '<span class="av-emo">' + s[1] + '</span>' : esc(s[1])) : avIn(n); return '<span class="' + (cls || 'wb-av') + '" style="background:' + (s ? s[0] : avColor(n)) + '">' + inner + '</span>'; };
   const WB_COVER = { '长河钓者': 'linear-gradient(120deg,#203a43,#2c5364 55%,#7f9fb0)', '一只夏虫': 'linear-gradient(120deg,#0f1a33,#1e2b4a 55%,#4a5f8f)', '小雨点点': 'linear-gradient(120deg,#dbe9f6,#c7dcf2 45%,#f3d6e0)' };
   const WB_COVERS = ['linear-gradient(120deg,#f6d1b7,#f3b9a4 40%,#c9d6ee)', 'linear-gradient(120deg,#d8efd3,#a8d5c2 50%,#cfe3f5)', 'linear-gradient(120deg,#f2e6c9,#e7c99a 50%,#d7b98e)', 'linear-gradient(120deg,#e3dcf3,#c9bfe8 50%,#f1d9e6)'];
-  /* 互动栏：转发、评论、赞（数字取自原文"赞 189　评论 36"） */
   const wbBar = stats => { if (!stats.length) return ''; const st = strip(stats.join(' ')); const g = k => (new RegExp(k + '\\s*([\\d.]+\\s*万?)').exec(st) || [])[1]; if (!g('赞') && !g('评论') && !g('转发')) return '<div class="wb-stat">' + stats.join('　') + '</div>'; return '<div class="wb-bar"><span>' + WB_IC.rt + (g('转发') || '转发') + '</span><span>' + WB_IC.cm + (g('评论') || '评论') + '</span><span>' + WB_IC.up + (g('赞') || '赞') + '</span></div>'; };
-  /* 评论人的名字：链接（如"阿冰"点进他的微博）收在名字里，去掉结尾的冒号和"（18:51）"这样的时间 */
   const wbName = (name, rest) => { let n = name, r = rest; if (/^<\/a>/.test(r)) { n += '</a>'; r = r.slice(4); } n = n.replace(/\s*[：:]\s*(<\/a>)?$/, '$1').replace(/（[^）]*）/, '').trim(); return [n, r]; };
   const wbCover = n => WB_COVER[n] || WB_COVERS[(avColor0(n).charCodeAt(2) || 0) % WB_COVERS.length];
-  /* 个人主页的性别、每条微博的来源（"来自 iPhone客户端"），和真微博一样 */
   const WB_SEX = { '小雨点点': '女', '一只夏虫': '男', '长河钓者': '男', '朵朵爸爸': '男', '罗成': '男', '嘉乐面包': '女', '写字的沈老师': '女' };
   const WB_SRC = { '小雨点点': 'iPhone客户端', '一只夏虫': 'Android', '长河钓者': 'HUAWEI Mate 60', '朵朵爸爸': 'vivo X100', '罗成': 'iPhone客户端', '嘉乐面包': '微博 HTML5 版', '写字的沈老师': 'iPad客户端', '城北分局': '微博网页版' };
   const wbSrc = n => WB_SRC[n] || (avColor0(n).charCodeAt(1) % 2 ? 'iPhone客户端' : 'Android');
-  /* 有自己主页的账号：名字和 @ 都能点进去（自己主页上的不链） */
   const wbAcc = () => C.wbAccounts || {};
   const wbUser = (who, pid, html) => { const A = wbAcc(); if (/<a\b/.test(html) || !A[who] || A[who] === pid) return html; return html.replace(who, '<a class="lk wb-ulk" data-go="' + A[who] + '">' + who + '</a>'); };
   function linkAts(h, pid) { const A = wbAcc(); const names = Object.keys(A).filter(n => A[n] !== pid); if (!names.length) return h; const rx = new RegExp('@(' + names.join('|') + ')', 'g'); return h.split(/(<a\b[^>]*>[\s\S]*?<\/a>)/).map((seg, i) => i % 2 ? seg : seg.replace(rx, (m, n) => '<a class="lk wb-at" data-go="' + A[n] + '">@' + n + '</a>')).join(''); }
   const WB_IC = { rt: '<svg viewBox="0 0 24 24"><path d="M4 9h12l-3-3M20 15H8l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', cm: '<svg viewBox="0 0 24 24"><path d="M5 5h14v10H10l-4 4v-4H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>', up: '<svg viewBox="0 0 24 24"><path d="M8 10v9H5v-9zM8 10l4-6c1.3 0 2 .8 2 2v3h5c1 0 1.6.9 1.4 1.8l-1.6 6.6c-.2.9-.9 1.6-1.9 1.6H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' };
-  /* 微博网页版的三栏：左边导航，中间主页，右边热搜（热搜都是和剧情无关的日常） */
   const WB_HOT = [['初雪', '热'], ['全国大范围降温', ''], ['双十一的快递到哪了', ''], ['周五晚上吃什么', '新'], ['考研倒计时', ''], ['澜城地铁 5 号线试运营', '新'], ['猫咪的迷惑行为', ''], ['年度歌单', '']];
   function wbLayout(feed) {
     const nav = ['首页', '热门推荐', '热门', '视频', '关注', '特别关注'].map((x, i) => '<span' + (i === 0 ? ' class="on"' : '') + '>' + x + '</span>').join('');
@@ -415,7 +366,7 @@
       const ls = b.split('\n').map(x => x.trim()).filter(Boolean); if (!ls.length) return '';
       if (i === 0) {
         const first = strip(ls[0]);
-        if (/^#[^#]+#/.test(first)) {   /* 话题页：话题名、阅读和讨论数 */
+        if (/^#[^#]+#/.test(first)) {
           const mm = /^(#[^#]+#)\s*(.*)$/.exec(first);
           return '<div class="wb-topic"><div class="wb-tic">#</div><div class="wb-tm"><div class="wb-tt">' + esc(mm[1]) + '</div>' + (mm[2] ? '<div class="wb-ts">' + esc(mm[2].split(/　+/).map(x => x.trim()).filter(Boolean).join('　·　')) + '</div>' : '') + ls.slice(1).map(l => '<div class="wb-ts">' + l + '</div>').join('') + '</div></div>';
         }
@@ -428,7 +379,6 @@
           '<div class="wb-tabs"><span>精选</span><span class="on">微博</span><span>视频</span><span>相册</span></div></div>';
       }
       const head = ls[0]; const body = [], stats = [], cms = [];
-      /* 每条微博的头：头像、名字、时间。个人主页上的发帖人是主页本人；话题页的每条写成"@名字　时间" */
       const ht = strip(head).trim(); const am = /^@(\S+?)[　\s]+(.+)$/.exec(ht);
       const author = am ? am[1] : owner, when = am ? esc(am[2]) : head;
       const hd = author ? '<div class="wb-hd">' + wbAv(author) + '<div class="wb-hm"><div class="wb-an">' + wbUser(author, pid, esc(author)) + '</div><div class="wb-time">' + when + '<span class="wb-src">来自 ' + esc(wbSrc(author)) + '</span></div></div><span class="wb-more">⋯</span></div>' : '<div class="wb-time">' + head + '</div>';
@@ -440,7 +390,7 @@
         else if ((stats.length || body.length) && (/^@/.test(t) || (stats.length && CMRX.test(t)))) cms.push(l);
         else body.push(l);
       }
-      return '<div class="wb-card">' + hd + '<div class="wb-text">' + body.map(l => { const t = strip(l); if (/^【网页链接】/.test(t)) { const g = (/data-go="([^"]+)"/.exec(l) || [])[1]; const lc = g && (C.linkCards || {})[g]; if (lc) return '<div class="wb-linkcard rich" data-go="' + g + '">' + (lc.img ? '<span class="wb-lth" style="background-image:url(img/' + esc(lc.img) + ')"></span>' : '') + '<span class="wb-lb"><b class="wb-lt">' + esc(t.replace(/^【网页链接】/, '')) + '</b>' + (lc.desc ? '<small class="wb-ld">' + esc(lc.desc) + '</small>' : '') + '<small class="wb-lu">🔗 网页链接 · ' + esc(lc.url || '') + '</small></span></div>';   /* V3.99n：配置 linkCards 里有的，画成带缩略图和简介的网页卡片 */ return '<div class="wb-linkcard"' + (g ? ' data-go="' + g + '"' : '') + '><span class="wb-li">🔗</span><span><small>网页链接</small><b>' + esc(t.replace(/^【网页链接】/, '')) + '</b></span></div>'; } return '<p>' + linkAts(l, pid) + '</p>'; }).join('') + '</div>' + wbBar(stats) + (cms.length ? '<div class="wb-cms"><div class="wb-cmh">评论' + (cmN ? ' ' + cmN : '') + '<span>按热度</span></div>' + cms.map(l => { const t = strip(l); const reply = /回复/.test(t.split(/[：:]/)[0]); const m = /^(@?[^：:（]*?(?:（[^）]*）)?(?:\s*回复[^：:]*)?\s*[：:])/.exec(l) || /^(.*?[：:])/.exec(l); const nameEnd = m ? m[1].length : 0; const name = l.slice(0, nameEnd), rest = l.slice(nameEnd); const np = strip(name).replace(/[：:]\s*$/, '').trim(); const tm = /（([^）]*)）/.exec(np); const label = np.replace(/（[^）]*）/, '').trim(); const who = label.replace(/\s*回复.*$/, '').replace(/^@/, '').trim(); if (!who) return '<div class="wb-cm' + (reply ? ' reply' : '') + '">' + l + '</div>'; const wn = wbName(name, rest); return '<div class="wb-cm' + (reply ? ' reply' : '') + '">' + wbAv(who, 'wb-cav') + '<div class="wb-cc"><span class="wb-cn">' + wbUser(who, pid, wn[0]) + '</span>：' + linkAts(wn[1], pid) + (tm ? '<span class="wb-ctm">' + esc(tm[1]) + '</span>' : '') + '</div><span class="wb-clk">♡</span></div>'; }).join('') + (cmN > cms.filter(x => !/^　/.test(strip(x))).length ? '<div class="wb-cmore">共 ' + cmN + ' 条评论</div>' : '') + '</div>' : '') + '</div>';
+      return '<div class="wb-card">' + hd + '<div class="wb-text">' + body.map(l => { const t = strip(l); if (/^【网页链接】/.test(t)) { const g = (/data-go="([^"]+)"/.exec(l) || [])[1]; const lc = g && (C.linkCards || {})[g]; if (lc) return '<div class="wb-linkcard rich" data-go="' + g + '">' + (lc.img ? '<span class="wb-lth" style="background-image:url(img/' + esc(lc.img) + ')"></span>' : '') + '<span class="wb-lb"><b class="wb-lt">' + esc(t.replace(/^【网页链接】/, '')) + '</b>' + (lc.desc ? '<small class="wb-ld">' + esc(lc.desc) + '</small>' : '') + '<small class="wb-lu">🔗 网页链接 · ' + esc(lc.url || '') + '</small></span></div>';    return '<div class="wb-linkcard"' + (g ? ' data-go="' + g + '"' : '') + '><span class="wb-li">🔗</span><span><small>网页链接</small><b>' + esc(t.replace(/^【网页链接】/, '')) + '</b></span></div>'; } return '<p>' + linkAts(l, pid) + '</p>'; }).join('') + '</div>' + wbBar(stats) + (cms.length ? '<div class="wb-cms"><div class="wb-cmh">评论' + (cmN ? ' ' + cmN : '') + '<span>按热度</span></div>' + cms.map(l => { const t = strip(l); const reply = /回复/.test(t.split(/[：:]/)[0]); const m = /^(@?[^：:（]*?(?:（[^）]*）)?(?:\s*回复[^：:]*)?\s*[：:])/.exec(l) || /^(.*?[：:])/.exec(l); const nameEnd = m ? m[1].length : 0; const name = l.slice(0, nameEnd), rest = l.slice(nameEnd); const np = strip(name).replace(/[：:]\s*$/, '').trim(); const tm = /（([^）]*)）/.exec(np); const label = np.replace(/（[^）]*）/, '').trim(); const who = label.replace(/\s*回复.*$/, '').replace(/^@/, '').trim(); if (!who) return '<div class="wb-cm' + (reply ? ' reply' : '') + '">' + l + '</div>'; const wn = wbName(name, rest); return '<div class="wb-cm' + (reply ? ' reply' : '') + '">' + wbAv(who, 'wb-cav') + '<div class="wb-cc"><span class="wb-cn">' + wbUser(who, pid, wn[0]) + '</span>：' + linkAts(wn[1], pid) + (tm ? '<span class="wb-ctm">' + esc(tm[1]) + '</span>' : '') + '</div><span class="wb-clk">♡</span></div>'; }).join('') + (cmN > cms.filter(x => !/^　/.test(strip(x))).length ? '<div class="wb-cmore">共 ' + cmN + ' 条评论</div>' : '') + '</div>' : '') + '</div>';
     }).join('');
   }
   function mailHTML(h) {
@@ -455,14 +405,12 @@
     }).join('');
     return '<div class="ml"><div class="ml-side"><div class="ml-new">✉ 新邮件</div><div class="ml-f on">收件箱</div><div class="ml-f">已发送</div><div class="ml-f">草稿</div><div class="ml-f">已删除邮件</div></div><div class="ml-main">' + (acct ? '<div class="ml-acct">' + acct + '</div>' : '') + cards + '</div></div>';
   }
-  /* 转发的网页卡片："来源｜标题"，整张卡片可点（微信聊天、论坛帖子里都用） */
   function linkCard(s) {
     const goId = (/data-go="([^"]+)"/.exec(s) || [])[1]; const tt = s.replace(/<[^>]+>/g, ''); const ps = tt.split('｜'); const src = ps.length > 1 ? ps[0] : '网页'; const wb = /微博/.test(src);
     let ttl = ps.length > 1 ? ps.slice(1).join('｜') : tt, sub = '';
-    if (wb) { const mm = /^(#[^#]+#)\s*(.*)$/.exec(ttl.trim()); if (mm) { ttl = mm[1]; sub = mm[2].trim(); } }   /* 微博话题：话题名一行，阅读、讨论数一行小字 */
+    if (wb) { const mm = /^(#[^#]+#)\s*(.*)$/.exec(ttl.trim()); if (mm) { ttl = mm[1]; sub = mm[2].trim(); } }
     return '<div class="wx-card' + (wb ? ' wb' : '') + '"' + (goId ? ' data-go="' + goId + '" title="点开看全文"' : '') + '><div class="wx-card-t">' + ttl + '</div>' + (sub ? '<div class="wx-card-d">' + sub + '</div>' : '') + '<div class="wx-card-s"><span class="wx-card-ic">' + (wb ? '<span class="wx-card-wb">微</span>' : '📰') + '</span>' + src + '</div></div>';
   }
-  /* 北坝夜钓会：澜城晚报旗下"澜城社区"的版块——面包屑、版块信息、帖子标题，回帖按楼层排（楼主、沙发、板凳……） */
   function bbsHTML(id, h) {
     const posts = forumHTML(h, true).filter(p => p.who);
     const ttl = (D.text[id] || {}).title || '';
@@ -503,8 +451,6 @@
   }
   const TITLEPFX = /^(宁川新闻网( \d{4}-\d{2}-\d{2})?|澜城晚报( \d{4}-\d{2}-\d{2})?|微博|微博话题|卷宗文书|卷宗|知文心理|诊所文章|博客|Outlook|Outlook 附件|警务通|员工系统|来访者中心|裁判文书网|澜城燃气|钓友会|澜城公安|澜大邮箱|暗格 · )：?\s*/;
   function cleanTitle(id) { return short(id).replace(TITLEPFX, '').replace(/^暗格 · /, '').replace(/^[·｜|\s]+/, ''); }
-
-  /* ===== 知文心理（第一版的样子：顶部信息条、叶子标志、导航、首页大图和服务卡片、文章侧栏、页脚） ===== */
   const CK_IC = {
     person: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4.2 3.8-6.4 7.5-6.4s6.7 2.2 7.5 6.4"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg>',
@@ -550,35 +496,31 @@
       } else if (/文章/.test(sc.t)) {
         h += '<div class="ch-arts"><b>' + sc.t + '</b>' + body.map((l, i) => { const g = goOf(l); return '<div class="post"' + (g ? ' data-go="' + g + '"' : '') + '><span class="ck-thumb ck-th' + (i % 3) + '">' + ckic('book') + '</span>' + l.replace(/^[·•]\s*/, '') + '</div>'; }).join('') + '</div>';
       } else if (/团队|登录|来访者中心/.test(sc.t)) {
-        const icn = /来访者/.test(sc.t) ? 'cal' : 'group';   /* V2.10：没有链接的一行是小字说明，有链接的一行是按钮；来访者中心用日历图标 */
+        const icn = /来访者/.test(sc.t) ? 'cal' : 'group';
         h += '<div class="ch-arts ch-team"><b>' + sc.t + '</b>' + body.map(l => { const g = goOf(l); return g ? '<div class="post" data-go="' + g + '">' + ckic(icn, 'ck-pic') + l + '</div>' : '<p class="ch-sub">' + l + '</p>'; }).join('') + '</div>';
       } else {
-        h += '<div class="ch-note">' + ckic('doc', 'ck-nic') + '<b>' + (sc.t || '须知') + '</b>' + body.map(l => { const g = goOf(l) || (/阅读 ›\s*$/.test(strip(l)) ? ({ '创始人访谈': 'CI', '咨询师团队': 'CT', '来访者中心': 'CBL' })[(/^([^：]{2,8})：/.exec(strip(l)) || [])[1]] || '' : ''); return '<p>' + (g ? l.replace(/阅读 ›\s*$/, '<a class="lk ck-more" data-go="' + g + '">阅读 ›</a>') : l) + '</p>'; }).join('') + '</div>';   /* V3.92：行末的"阅读 ›"和这一行的链接去同一个地方 */
+        h += '<div class="ch-note">' + ckic('doc', 'ck-nic') + '<b>' + (sc.t || '须知') + '</b>' + body.map(l => { const g = goOf(l) || (/阅读 ›\s*$/.test(strip(l)) ? ({ '创始人访谈': 'CI', '咨询师团队': 'CT', '来访者中心': 'CBL' })[(/^([^：]{2,8})：/.exec(strip(l)) || [])[1]] || '' : ''); return '<p>' + (g ? l.replace(/阅读 ›\s*$/, '<a class="lk ck-more" data-go="' + g + '">阅读 ›</a>') : l) + '</p>'; }).join('') + '</div>';
       }
     }
     return h;
   }
   function ckTeam(r) {
     const blocks = r.html.split(/\n{2,}/).map(b => b.split('\n').map(x => x.trim()).filter(Boolean)).filter(b => b.length);
-    const cards = blocks.map(b => { const sm = /^【成员专区】(.*)$/.exec(b[0]); if (sm) { const g = goOf(sm[1]); return '<div class="ct-staff"' + (g ? ' data-go="' + g + '"' : '') + '>' + ckic('lock') + '<span><b>成员专区</b><small>' + sm[1] + '</small></span><span class="go">登录 ›</span></div>'; }   /* V2.10：员工登录放在成员列表最后 */
+    const cards = blocks.map(b => { const sm = /^【成员专区】(.*)$/.exec(b[0]); if (sm) { const g = goOf(sm[1]); return '<div class="ct-staff"' + (g ? ' data-go="' + g + '"' : '') + '>' + ckic('lock') + '<span><b>成员专区</b><small>' + sm[1] + '</small></span><span class="go">登录 ›</span></div>'; }
       const m = /^([^｜]{1,12})｜(.*)$/.exec(b[0]); if (!m) return '<p>' + b.join('<br>') + '</p>'; const vol = /志愿|朋辈|协助/.test(strip(m[2])); return '<div class="ct-card' + (vol ? ' ck-vol' : '') + '"><div><b>' + m[1] + '</b>　<span class="ct-r">' + m[2] + '</span>' + b.slice(1).map(l => '<p>' + l + '</p>').join('') + '</div></div>'; });
     return '<h2>咨询师团队</h2><div class="ct-grid">' + cards.join('') + '</div>';
   }
   function ckArticle(id, r) {
     const t = cleanTitle(id); const ps = r.html.split('\n').map(x => x.trim()).filter(Boolean);
     const m = /^(.+?)[｜|](.+)$/.exec(t); const au = /^ART/.test(id) ? (strip(ps[0] || '').split(/[｜|]/)[1] || '').trim() : '记者 林珂';
-    const hdr = /^ART/.test(id) && /[｜|].*[｜|]\s*\d{4}-\d{2}-\d{2}\s*$/.test(strip(ps[0] || '')) ? strip(ps[0]) : '';   /* V3.99z：第一行是"分类｜作者｜日期"就不进正文，日期放到作者旁边 */
+    const hdr = /^ART/.test(id) && /[｜|].*[｜|]\s*\d{4}-\d{2}-\d{2}\s*$/.test(strip(ps[0] || '')) ? strip(ps[0]) : '';
     const adate = hdr ? hdr.split(/[｜|]/).pop().trim() : '', body = hdr ? ps.slice(1) : ps;
     const n = ps.reduce((a, l) => a + strip(l).length, 0);
     return '<div class="ck-crumb"><span data-go="C0">首页</span><i>›</i>' + (/^ART/.test(id) ? '来访者与志愿者的文章' : '媒体报道') + '<i>›</i>正文</div><h2>' + esc(m ? m[2].trim() : t) + '</h2><div class="ck-meta">' + (au ? '<span class="ck-av">' + esc(au.slice(0, 1)) + '</span><span class="ck-au"><b>' + esc(au) + '</b><small>' + (/^ART/.test(id) ? '来访者与志愿者的文章' + (adate ? ' · ' + adate : '') : '创始人访谈') + '</small></span>' : '') + '<span class="ck-rt">' + ckic('clock') + '阅读约 ' + Math.max(1, Math.round(n / 400)) + ' 分钟</span></div>' + body.map(l => '<p' + (/^——/.test(strip(l)) ? ' class="ck-sign"' : '') + '>' + l + '</p>').join('') + '<div class="ck-endnote">' + ckic('heart') + '<div><b>如果你也正在经历失去</b><p>你不必独自面对。可以先打一个电话，和我们的前台约一次初次评估。</p></div></div>';
   }
-
-  /* ===== 左边列表、右边内容（博客、博客后台、来访者中心、知文的小屋） ===== */
   const selOf = (id, def) => ((S.sel || {})[id] != null ? S.sel[id] : def);
   function splitHTML(cls, side, main) { return '<div class="spl ' + cls + '"><aside class="spl-side">' + side + '</aside><section class="spl-main">' + main + '</section></div>'; }
-  const spItem = (on, label, sub, attr) => { const tag = /\bhref=/.test(attr || '') ? 'a' : 'div';   /* 带网址的条目是真链接（V3.74） */ return '<' + tag + ' class="spl-item' + (on ? ' on' : '') + '" ' + attr + '><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</' + tag + '>'; };
-  /* 博客前台：左边博主、文章列表；右边首页或文章 */
-  /* 小破站前台（V3.15 方案 A「深海蓝」：近白底、藏青字、深蓝强调、无衬线粗标题、细线分隔；单栏文章列表）：首页 B0；文章页 B2（几篇文章，上一篇／下一篇翻） */
+  const spItem = (on, label, sub, attr) => { const tag = /\bhref=/.test(attr || '') ? 'a' : 'div';    return '<' + tag + ' class="spl-item' + (on ? ' on' : '') + '" ' + attr + '><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</' + tag + '>'; };
   function blogPosts() {
     const t = D.text.B2; const r = richText('B2', t ? t.text : '');
     const posts = []; let cur = null;
@@ -654,34 +596,31 @@
     }
     return '<div class="site site-blog blg">' + blogHead(id) + '<main class="blg-wrap">' + main + '</main>' + foot + '</div>';
   }
-  /* 博客后台：草稿列表 / 三篇日记 */
   function blogAdmin(id) {
-    const h0 = siteHead(id, 'blogadmin'); const head = h0.slice(0, h0.lastIndexOf('</div></div>')) + '<a class="adm-switch" data-go="BA">切换账号 / 退出登录</a></div></div>';   /* V3.74：切换账号放页头右上角 */
+    const h0 = siteHead(id, 'blogadmin'); const head = h0.slice(0, h0.lastIndexOf('</div></div>')) + '<a class="adm-switch" data-go="BA">切换账号 / 退出登录</a></div></div>';
     if (id === 'BAP') {
       const t = D.text.BAP; const r = richText('BAP', t ? t.text : '');
       const drafts = []; let cur = null;
       for (const raw of r.html.split('\n')) { const l = raw.trim(); const tt = strip(l); const m = /^《([^》]+)》\s*(\S*)/.exec(tt); if (m) { cur = { title: m[1], date: m[2], body: [] }; drafts.push(cur); continue; } if (cur) cur.body.push(l); }
       const sel = Math.min(selOf('BAP', 0), drafts.length - 1);
-      const side = '<div class="spl-h">草稿（' + drafts.length + '）</div>' + drafts.map((d, i) => spItem(i === sel, '《' + esc(d.title) + '》', d.date + '　未发布', 'data-act="sel:BAP:' + i + '"')).join('') + (() => { const pub = blogPosts().posts.slice().sort((a, b) => String(b.meta).slice(0, 10).localeCompare(String(a.meta).slice(0, 10))); return '<div class="spl-h">已发布（' + pub.length + '）</div><div class="spl-note">' + pub.map(x => '《' + esc(x.title) + '》').join('<br>') + '</div>'; })()   /* V3.73：和首页同一份文章列表，新到旧 */;
+      const side = '<div class="spl-h">草稿（' + drafts.length + '）</div>' + drafts.map((d, i) => spItem(i === sel, '《' + esc(d.title) + '》', d.date + '　未发布', 'data-act="sel:BAP:' + i + '"')).join('') + (() => { const pub = blogPosts().posts.slice().sort((a, b) => String(b.meta).slice(0, 10).localeCompare(String(a.meta).slice(0, 10))); return '<div class="spl-h">已发布（' + pub.length + '）</div><div class="spl-note">' + pub.map(x => '《' + esc(x.title) + '》').join('<br>') + '</div>'; })()   ;
       const d = drafts[sel] || { title: '', body: [] };
       return '<div class="site site-blogadmin">' + head + splitHTML('adm2', side, '<h2 class="adm-t">《' + esc(d.title) + '》<small>' + esc(d.date || '') + '　草稿</small></h2>' + fmt(d.body.join('\n'), 'blog') + linksFoot(r.extra)) + '</div>';
     }
     const DI = [['BRX', '《交换杀人》'], ['BRM', '《流星》'], ['BRQ', '《？？？》']];
-    const brlSel = (S.sel || {}).BRL; const brlHome = id === 'BRL' && (brlSel == null || !!S.solved['BRL>' + brlSel]);   /* V2.21s（用户）：进暗格默认打开卷宗一；只有在侧栏选着一篇还没解开的日记（正在输密码）时才停在那篇 */
+    const brlSel = (S.sel || {}).BRL; const brlHome = id === 'BRL' && (brlSel == null || !!S.solved['BRL>' + brlSel]);
     if (brlHome) S.seen.BRS1 = 1;
     const view = brlHome ? 'BRS1' : id;
     const cur = brlHome ? '' : id === 'BRL' ? selOf('BRL', (DI.find(([k]) => !S.solved['BRL>' + k]) || DI[0])[0]) : id === 'BRQ2' ? 'BRQ' : id;
     const SC = [['BRS1', '卷宗一', '方某乐交通肇事案（2021）'], ['BRS2', '卷宗二', '江滨路会所员工坠楼案（2023）'], ['BRS3', '卷宗三', '严志强过敏死亡案（2025）']];
-    const side = '<div class="spl-h">暗格 · 扫描存档（' + SC.length + '）</div>' + SC.map(([k, nm, sub]) => spItem(view === k, '📁 ' + nm, sub, id === k ? '' : 'data-go="' + k + '" href="#/p/' + k + '"')).join('') + '<div class="spl-h">暗格 · 文章（3）</div>' + DI.map(([k, nm]) => { const ok = !!S.solved['BRL>' + k]; const half = k === 'BRQ' && ok && !S.solved['BRQ>BRQ2']; const lab = ok ? nm : esc((C.locks['BRL>' + k] || {}).label || '日记 · ？？？'); return spItem(k === cur, (ok && !half ? '🔓 ' : '🔒 ') + lab, half ? '还有一道锁' : ok ? '已解锁' : '每篇单独加密', ok ? (k === id ? '' : 'data-go="' + k + '" href="#/p/' + k + '"') : 'data-act="sel:BRL:' + k + '"'); }).join('');   /* V2.21z10（用户）：删掉"只有我自己能看。" */
+    const side = '<div class="spl-h">暗格 · 扫描存档（' + SC.length + '）</div>' + SC.map(([k, nm, sub]) => spItem(view === k, '📁 ' + nm, sub, id === k ? '' : 'data-go="' + k + '" href="#/p/' + k + '"')).join('') + '<div class="spl-h">暗格 · 文章（3）</div>' + DI.map(([k, nm]) => { const ok = !!S.solved['BRL>' + k]; const half = k === 'BRQ' && ok && !S.solved['BRQ>BRQ2']; const lab = ok ? nm : esc((C.locks['BRL>' + k] || {}).label || '日记 · ？？？'); return spItem(k === cur, (ok && !half ? '🔓 ' : '🔒 ') + lab, half ? '还有一道锁' : ok ? '已解锁' : '每篇单独加密', ok ? (k === id ? '' : 'data-go="' + k + '" href="#/p/' + k + '"') : 'data-act="sel:BRL:' + k + '"'); }).join('');
     let main;
     if (id === 'BRL' && !brlHome) { const e = IN[cur]; main = cur === 'BRQ' ? brqMain() : '<h2 class="adm-t">' + (S.solved['BRL>' + cur] ? esc(DI.find(x => x[0] === cur)[1]) : '加密文章') + '</h2>' + lockBox(e); }
-    else if (view === 'BRQ' || view === 'BRQ2') main = brqMain();   /* V2.21z10 */
-    else { const did = view === 'BRQ2' ? 'BRQ' : view; const t = D.text[did]; const r = richText(did, t ? t.text : ''); const r2 = view === 'BRQ2' && D.text.BRQ2 ? richText('BRQ2', D.text.BRQ2.text) : null; /* 最后一篇的后半：先是第一道锁后面那句话，再是第二道锁后面的正文 */
+    else if (view === 'BRQ' || view === 'BRQ2') main = brqMain();
+    else { const did = view === 'BRQ2' ? 'BRQ' : view; const t = D.text[did]; const r = richText(did, t ? t.text : ''); const r2 = view === 'BRQ2' && D.text.BRQ2 ? richText('BRQ2', D.text.BRQ2.text) : null;
       main = '<h2 class="adm-t">' + esc(SC.some(x => x[0] === view) ? '扫描存档 · ' + SC.find(x => x[0] === view)[1] + '：' + SC.find(x => x[0] === view)[2] : DI.find(x => x[0] === did)[1]) + '</h2><div class="doc doc-blogadmin">' + fmt(r.html, 'blog') + (r2 ? '<div class="adm-sep">🔓 那道题</div>' + fmt(r2.html, 'blog') : '') + '</div>' + linksFoot(r.extra) + (r2 ? '' : locksHTML(view)); }
     return '<div class="site site-blogadmin">' + head + splitHTML('adm2', side, main) + '</div>';
   }
-  /* V2.21z10（用户定）：暗格最后一篇《？？？》——两道锁不变、不给任何提示。样子和前两篇日记一样（后台里的加密文章）：标题下两个小锁标出开到第几道；锁着时正文用灰条占位，输入框没有题目；
-     答错不出字，只让亮着的那把锁晃一下；同一把锁连错 3 次，输入框下面才出现作者的一行小字（只在这个标签页里数，刷新就重新数） */
   const LOCKMISS = {};
   const BRQ_NOTE = '小熊饼干温馨提示：别跟这把锁较劲了，不影响结局，救陶雨要紧，还是等案子办完再回来想想吧。';
   function brqMain() {
@@ -696,7 +635,6 @@
     return '<h2 class="adm-t">《？？？》</h2><div class="brq">' + chips + body + '</div>';
   }
   function brqShake() { const c = document.querySelector('.brq-lk.on'); if (c) { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } const i = document.querySelector('.brq-form input'); if (i) i.focus(); }
-  /* 来访者中心：左边站内消息、每一封信；右边内容 */
   function cbParse(html) {
     const head = [], items = []; let cur = null;
     for (const raw of html.split('\n')) {
@@ -711,7 +649,6 @@
     }
     return { head, items };
   }
-  /* V3.83：来访者中心（患者后台）——页头标题＋右上角"切换账号 / 退出登录"、信息条；左边分"站内消息""作业 · 不寄出的信"两组；站内消息是消息卡；不寄出的信是信纸 */
   function ptMsgs(body) {
     const ms = []; let m = null;
     for (const raw of body) { const l = raw.trim(); if (!l) continue; const st = strip(l); const h = /^(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2})　(.+)$/.exec(st); if (h) { m = { time: h[1], from: h[2], body: [] }; ms.push(m); continue; } if (m) m.body.push(l); else ms.push({ time: '', from: '', body: [l] }); }
@@ -725,7 +662,7 @@
     const title = (parts[0] || '').replace(/^不寄出的信\s*(?=#)/, '').replace(/^(#\d+)[：:]\s*/, '$1 ');
     const date = parts.find(x => /^\d{4}-\d{2}(-\d{2})?$/.test(x)) || ''; const tags = parts.slice(1).filter(x => x !== date);
     let sigFrom = L.length; const lastBlank = L.map(x => !x.trim()).lastIndexOf(true);
-    if (lastBlank >= 0 && L.length - lastBlank - 1 <= 2 && L.slice(lastBlank + 1).every(x => strip(x).trim().length <= 12)) sigFrom = lastBlank + 1;   /* 落款：最后一个空行后面的一两行短句 */
+    if (lastBlank >= 0 && L.length - lastBlank - 1 <= 2 && L.slice(lastBlank + 1).every(x => strip(x).trim().length <= 12)) sigFrom = lastBlank + 1;
     const bodyH = L.map((l, i) => { const st = strip(l).trim(); if (!st) return ''; if (/^批语：/.test(st)) return '<div class="pt-pi">' + l + '</div>'; return '<p' + (i >= sigFrom ? ' class="sig"' : '') + '>' + l + '</p>'; }).join('');
     return '<div class="pt-letter"><div class="pt-letter-h"><b>' + esc(title) + '</b>' + (date ? '<time>' + esc(date) + '</time>' : '') + tags.map(x => '<span class="pt-chip">' + esc(x) + '</span>').join('') + '</div><div class="pt-letter-b">' + bodyH + '</div></div>';
   }
@@ -735,7 +672,7 @@
     const cur = selOf(id, items.length ? items[0].key : '');
     const msgs = items.filter(x => x.key === 'msg'), lets = items.filter(x => x.key !== 'msg');
     const sideItem = x => spItem(x.key === cur, esc(strip(x.label)), x.sub, 'data-act="sel:' + id + ':' + x.key + '"');
-    const nMsg = x => (x.body || []).filter(l => /^\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}　/.test(strip(l.trim()))).length;   /* 站内消息下面写几条，不再另起一个同名的小标题 */
+    const nMsg = x => (x.body || []).filter(l => /^\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}　/.test(strip(l.trim()))).length;
     const side = msgs.map(x => spItem(x.key === cur, esc(strip(x.label)), nMsg(x) + ' 条', 'data-act="sel:' + id + ':' + x.key + '"')).join('') + (lets.length ? '<div class="spl-h">作业 · 不寄出的信</div>' + lets.map(sideItem).join('') : '');
     const it = items.find(x => x.key === cur) || items[0];
     const main = (it ? (it.key === 'msg' ? ptMsgs(it.body) : ptLetter(it.body)) : '') + linksFoot(r.extra);
@@ -745,7 +682,6 @@
     const top = '<div class="pt-head"><h2>来访者中心</h2>' + (sw ? '<span class="v2-switch pt-out"><a data-go="' + sw[1] + '">切换账号 / 退出登录</a></span>' : '') + '</div>';
     return ckWrap(id, top + info + splitHTML('cb2', side, main), 'clinic_client');
   }
-  /* 知文的小屋：左边按日期的文章列表和留言板，右边内容 */
   function zxPage(id) {
     const t = D.text[id]; const r = richText(id, t ? t.text : '');
     const top = [], items = []; let cur = null;
@@ -756,7 +692,6 @@
     return '<div class="site site-archive">' + siteHead(id, 'archive') + splitHTML('zx2', side, '<h3 class="zx-t">' + esc(it.label) + '</h3>' + it.body.map(l => '<p>' + l + '</p>').join('') + linksFoot(r.extra)) + '</div>';
   }
   const SPLITPAGES = { B0: blogFront, B2: blogFront, BAP: blogAdmin, BRL: blogAdmin, BRX: blogAdmin, BRM: blogAdmin, BRQ: blogAdmin, BRQ2: blogAdmin, BRS1: blogAdmin, BRS2: blogAdmin, BRS3: blogAdmin, CB: cbPage, CBY: cbPage, CBYH: cbPage, ZXW: zxPage };
-  /* 员工系统里用全角空格分栏的几行（签到表、稿纸收存）排成表格，其余照常排版 */
   function fmtWithTables(lines, th) {
     const parts = []; let buf = [], tbl = null;
     const isRow = l => { const t = strip(l).trim(); return (t.match(/　/g) || []).length >= 2 || t === '……'; };
@@ -773,7 +708,6 @@
     flushTbl(); flushBuf();
     return parts.join('');
   }
-  /* 系统类页面：按【栏目】分成左边菜单、右边内容（员工系统、警务通工作台） */
   function secSplit(id, html, th) {
     const head = [], secs = []; let cur = null;
     for (const raw of html.split('\n')) { const l = raw.trim(); const tt = strip(l); const m = /^【([^】]{1,16})】(.*)$/.exec(tt); if (m) { cur = { t: m[1], meta: m[2].trim(), body: m[2].trim() ? [l.replace(/^【[^】]*】/, '')] : [] }; secs.push(cur); continue; } if (cur) cur.body.push(raw); else if (l) head.push(l); }
@@ -784,7 +718,6 @@
     if (/车辆查询/.test(x.t)) main += locksHTML(id);
     return { head, side, main, hasLockSec: secs.some(y => /车辆查询/.test(y.t)), sec: x, secs };
   }
-  /* V3.82：内部系统（警务通工作台、知文心理员工系统）——自己的系统外壳（不套官网页头页脚）、账号卡、左侧菜单，内容按类型排版：审批单、配对卡、时间线、对话、便签、表格；文字不改 */
   const SYS_SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l8 3v6.1c0 5-3.4 9.2-8 10.9-4.6-1.7-8-5.9-8-10.9V5.2z" fill="#fff"/><path d="M12 7.3l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#0f3b66"/></svg>';
   const SYSKIN = { jwt: { cls: 'sys-jw', logo: SYS_SHIELD, name: '警务通 2.0', sub: '澜城市公安局 · 内部办公', nav: '工作台' }, clinicsys: { cls: 'sys-zw', logo: '<span class="sys-leaf">' + CK_LEAF + '</span>', name: '知文心理 · 员工系统', sub: '内部使用 · 请勿外传', nav: '菜单' } };
   const SYS_TIME = /^(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}|\d{2}-\d{2} \d{1,2}:\d{2}|\d{1,2}:\d{2})　/;
@@ -849,8 +782,6 @@
   function staffPage(id) { return sysPage(id, 'clinicsys'); }
   function jwtPage(id) { return sysPage(id, 'jwt'); }
   SPLITPAGES.CSR = staffPage; SPLITPAGES.CSS = staffPage; SPLITPAGES.JW2 = jwtPage; SPLITPAGES.JW3 = jwtPage;
-
-
   function clinicPage(id) {
     const n = N[id]; const t = D.text[id]; const r = richText(id, t ? t.text : (n.notes || ''));
     const tail = linksFoot(r.extra) + locksHTML(id) + switchHTML(id);
@@ -862,10 +793,6 @@
     const portal = /^(CB|CBY|CBYH)$/.test(id);
     return ckWrap(id, '<h2>' + (portal ? '来访者中心' : '员工系统') + '</h2><div class="' + (portal ? 'cb-card ck-portal' : 'ck-staffdoc') + '">' + fmt(r.html, 'clinicsys') + '</div>' + tail, portal ? 'clinic_client' : 'staff');
   }
-
-
-  /* ===== Outlook（真正 Outlook 网页版的三栏：文件夹、邮件列表、阅读窗格） ===== */
-  /* 邮件里的附件："附件：文件名（说明）"一行显示成附件卡片；图片附件带预览，点开看大图 */
   const ATTACH_IMG = { 'MY:剪除方案.jpg': 'img/photos/my_plan.jpg' };
   function mailBodyHTML(pid, body) {
     const atts = []; const keep = [];
@@ -892,40 +819,36 @@
       const fromRaw = b[0].replace(/^\s*\d{4}-\d{2}-\d{2}\s*(\d{1,2}:\d{2})?\s*/, '');
       const fromName = strip(fromRaw).replace(/<[^>]*>|&lt;.*?&gt;/g, '').replace(/\s*[<＜].*$/, '').trim() || '（无名称）';
       const s1 = strip(b[1] || ''); const isSubj = s1 && (s1.length <= 28 || (/📎/.test(s1) && s1.length <= 60)) && !/[。！？，；]$/.test(s1);
-      /* V3.20：正文里一行〔已删除 · ……〕＝这封在"已删除邮件"里 */
       const bodyLines = isSubj ? b.slice(2) : b.slice(1); const delLine = bodyLines.find(x => /^〔已删除/.test(strip(x)));
       return { plain: false, draft: /草稿|收件人：未填/.test(strip(fromRaw)), deleted: !!delLine, delInfo: delLine ? strip(delLine).replace(/^〔已删除\s*·?\s*/, '').replace(/〕$/, '') : '', date: m[1], time: m[2] || '', from: fromName, fromRaw, subj: isSubj ? b[1] : '（无主题）', body: bodyLines.filter(x => x !== delLine).join('\n') };
     });
     if (folderOn === '草稿') items.forEach(m => { m.draft = true; });
     items.forEach(m => { m.folder = folderOn === '已删除邮件' ? '已删除邮件' : m.deleted ? '已删除邮件' : m.plain ? '收件箱' : m.draft ? '草稿' : /^我($|[（(\s])/.test(m.from) ? '已发送' : '收件箱'; });
-    /* V3.46：那封定时邮件发出去以后，从草稿挪到已发送（我 · 11-13 发出的时间 · 收件人许禾；陶雨） */
     if (id === 'M1' && S.m1dSent) items.forEach(m => { if (!m.plain && /〔受保护的邮件〕/.test(strip(m.body))) { m.draft = false; m.folder = '已发送'; m.from = '我'; m.date = '2026-11-13'; m.time = S.m1dSent; m.letter = true; } });
-    /* V2.21：那封信密送了园丁——发出去以后，园丁信箱收件箱最上面多一封（正文就是那封信，去掉信头几行；收件人显示许禾；陶雨；一开始未读） */
     if (id === 'GM' && S.m1dSent && D.text.M1d) items.unshift({ plain: false, draft: false, deleted: false, date: '2026-11-13', time: S.m1dSent, from: 'r.xia.7316@outmail.lc', fromRaw: 'r.xia.7316@outmail.lc', subj: '如果我没回来', body: '', gotLetter: true, folder: '收件箱' });
     const ALLM = items.slice();
     const fCount = f => ALLM.filter(m => m.folder === f && !m.plain).length;
     const curF = (S.mailFolder || {})[id] || (folderOn === '已删除邮件' ? '已删除邮件' : fCount('收件箱') ? '收件箱' : fCount('草稿') ? '草稿' : '收件箱');
     const all = items; items = all.filter(m => m.folder === curF);
     const selKey = id + '|' + curF;
-    if (id === 'M1' && S.m1dFocus && curF === '已发送') { const i = items.findIndex(x => x.letter); if (i >= 0) (S.mailSel = S.mailSel || {})[selKey] = i; S.m1dFocus = 0; }   /* 刚发出去：停在已发送里这封 */
+    if (id === 'M1' && S.m1dFocus && curF === '已发送') { const i = items.findIndex(x => x.letter); if (i >= 0) (S.mailSel = S.mailSel || {})[selKey] = i; S.m1dFocus = 0; }
     const sel = items.length ? Math.min(((S.mailSel || {})[selKey]) || 0, items.length - 1) : 0;
     const hasW = m => want.some(w => strip(m.body + ' ' + m.subj).includes(w));
     const lockAt = (() => { let i = items.findIndex(m => hasW(m) && /📎|附件|\.pdf|\.zip/.test(strip(m.body + ' ' + m.subj))); if (i < 0) i = items.findIndex(hasW); return i >= 0 ? i : 0; })();
     const ini = s => esc((strip(s).replace(/^[^A-Za-z\u4e00-\u9fa5]+/, '') || '?').slice(0, 1).toUpperCase());
-    /* V2.18：园丁信箱的草稿——两个人在同一封里轮流往下写。正文里一行〔W｜三月二十日　零点〕起一段，按人排版（W 楷体深蓝灰、Q 默认字），段尾补落款字母；发件人"Q、W"＝两个头像叠在一起 */
     const SEGRE = /^〔([A-Z])｜([^〕]*)〕$/;
     const segsOf = body => { const out = []; let cur = null; for (const l of String(body).split('\n')) { const g = SEGRE.exec(strip(l).trim()); if (g) { cur = { who: g[1], date: g[2], lines: [] }; out.push(cur); } else if (cur) cur.lines.push(l); } return out; };
     const isThread = mm => !!mm && !mm.plain && /(^|\n)\s*〔[A-Z]｜/.test(String(mm.body));
     const avHTML = (nm, big) => { const d2 = /^([A-Z])、([A-Z])/.exec(strip(nm || '')); if (d2) return '<span class="ol-av duo' + (big ? ' big' : '') + '">' + [d2[1], d2[2]].map(L => '<span style="background:' + avColor(L + '（草稿，未发送）') + '">' + L + '</span>').join('') + '</span>'; return '<span class="ol-av' + (big ? ' big' : '') + '" style="background:' + avColor(nm) + '">' + ini(nm) + '</span>'; };
-    const mailKey = mm => id + '|' + (mm.date || '') + ' ' + (mm.time || '');   /* 一封信的记号：邮箱＋日期时间 */
-    const UNREAD = new Set((C.mailUnread || {})[id] || []);   /* V3.73：主人最后一次看邮箱以后才到的信，一开始是未读；点开就变成已读（记在存档里） */
+    const mailKey = mm => id + '|' + (mm.date || '') + ' ' + (mm.time || '');
+    const UNREAD = new Set((C.mailUnread || {})[id] || []);
     const isUnread = mm => !mm.plain && mm.folder === '收件箱' && (UNREAD.has((mm.date || '') + ' ' + (mm.time || '')) || mm.gotLetter) && !(S.mailRead || {})[mailKey(mm)];
-    const letterText = () => D.text.M1d ? D.text.M1d.text.split('\n').filter(x => !/^(收件人|密送|主题|定时发送)：/.test(strip(x))).join('\n').replace(/^\n+/, '') : '';   /* 那封信去掉信头几行 */
+    const letterText = () => D.text.M1d ? D.text.M1d.text.split('\n').filter(x => !/^(收件人|密送|主题|定时发送)：/.test(strip(x))).join('\n').replace(/^\n+/, '') : '';
     const prevOf = mm => mm.gotLetter ? letterText().replace(/\n/g, ' ') : (id === 'M1' && /〔受保护的邮件〕/.test(strip(mm.body))) ? (S.solved['M1>M1d'] && D.text.M1d ? letterText().replace(/\n/g, ' ') : '🔒 受保护的邮件') : mm.body;
     const list = (curF === '已删除邮件' && ALLM.some(x => x.deleted) ? '<div class="ol-delhint">已删除邮件里的邮件会在 30 天后自动清空。</div>' : '') + items.map((m, i) => '<div class="ol-item' + (i === sel ? ' on' : '') + (isUnread(m) ? ' unread' : '') + '" data-act="mailsel:' + selKey + ':' + i + ':' + encodeURIComponent(mailKey(m)) + '">' + avHTML(m.from || m.subj, false) + '<div class="ol-it"><div class="ol-r1"><b>' + (m.from || '（草稿）') + '</b><i>' + esc(m.date ? m.date.slice(5) + (m.time ? ' ' + m.time : '') : '') + '</i></div><div class="ol-sub">' + (m.draft ? '<span class="ol-draft">[草稿]</span>' : '') + m.subj + '</div><div class="ol-pre">' + esc(strip(prevOf(m)).replace(/〔[A-Z]｜[^〕]*〕/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 46)) + '</div></div></div>').join('');
     const m = items[sel] || { plain: true, subj: '', from: '', date: '', time: '', body: '' };
     function mailBody(mm) {
-      if (mm.gotLetter) { const rr = richText('M1d', letterText()); return mailBodyHTML('GM', rr.html); }   /* V2.21：园丁收到的那封信 */
+      if (mm.gotLetter) { const rr = richText('M1d', letterText()); return mailBodyHTML('GM', rr.html); }
       if (id === 'M1' && /〔受保护的邮件〕/.test(strip(mm.body))) {
         if (S.solved['M1>M1d']) { const t = D.text.M1d; const rr = richText('M1d', t ? t.text : ''); return mailBodyHTML('M1', rr.html) + (mm.letter ? '' : '<div class="ol-sendbar">' + (MAILFIX() ? '<span class="btn ol-send" data-act="m1dsend">发送</span><small>定时发送没有成功，这封信还在草稿箱里。</small>' : '<span class="btn ol-send off">发送</span><small>服务暂时不可用，暂时无法发送。</small>') + '</div>'); }
         const e = (OUT.M1 || []).find(x => x[1] === 'M1d'); return '<div class="ol-fail"><p>这是一封受保护的邮件，发件人为它设置了密码。</p></div>' + (e ? lockBox(e) : '');
@@ -935,7 +858,7 @@
     }
     const read = !items.length ? '<div class="ol-read ol-none"><p class="muted">这个文件夹里没有邮件。</p></div>' : '<div class="ol-read">' + (PT() ? '<div class="ol-back" data-act="olback:' + selKey + '">‹ 返回</div>' : '') + '<h2 class="ol-subj">' + m.subj + '</h2>' + (m.plain ? '' : '<div class="ol-from">' + avHTML(m.from, true) + '<div><div><b>' + m.from + '</b> ' + (a => '<span class="ol-addr"' + (/＊/.test(a) ? ' title="发件人开启了地址隐私保护"' : '') + '>' + a + '</span>')((/&lt;.*?&gt;/.exec(m.fromRaw) || [''])[0]) + '</div><div class="ol-meta">' + (isThread(m) ? '最后编辑：' : '') + esc(m.date + (m.time ? ' ' + m.time : '')) + '　收件人：' + esc(m.letter || m.gotLetter ? '许禾；陶雨' : m.folder === '已发送' ? '园丁 <the.g＊＊＊＊＊＊＊@outmail.lc>' : m.draft ? (/〔受保护的邮件〕/.test(strip(m.body)) ? '许禾；陶雨' : '（未填写）') : (email || '我')) + '</div></div></div>') + (isThread(m) && new Set(segsOf(m.body).map(g => g.who)).size > 1 ? '<div class="ol-coedit">ⓘ 这封草稿在另一台设备上也编辑过。</div>' : '') + (m.deleted ? '<div class="ol-delnote">🗑 已删除 · ' + esc(m.delInfo) + '</div>' : '') + '<div class="ol-body doc doc-mail">' + mailBody(m) + '</div>' + (sel === lockAt ? tail : '') + '</div>';
     const folders = [['收件箱', String(fCount('收件箱') || '')], ['草稿', String(fCount('草稿') || '')], ['已发送', String(fCount('已发送') || '')], ['已删除邮件', folderOn === '已删除邮件' || fCount('已删除邮件') ? String(fCount('已删除邮件')) : cnt('已删除邮件')], ['存档', ''], ['垃圾邮件', '']];
-    return '<div class="ol' + (PT() ? (!items.length ? ' pt-list pt-empty' : OLREAD[selKey] ? ' pt-read' : ' pt-list') : '') + '"><div class="ol-top"><span class="ol-waffle">⋮⋮⋮</span><b>Outlook</b><div class="ol-search">🔍　搜索</div><span class="ol-tools">📅　🔔　⚙　❔</span><span class="ol-mew"><span class="ol-me" data-act="olme" title="账户管理器" style="background:' + avColor(email) + '">' + ini(email) + '</span>' + ((S.ui || {}).olme ? '<div class="ol-mecard"><div class="ol-mc-top"><span>outmail.lc</span>' + (IN[id] && IN[id][2] === '输' && C.forms[IN[id][0]] ? '<a data-go="' + IN[id][0] + '">退出登录</a>' : '') + '</div><div class="ol-mc-body"><span class="ol-me big" style="background:' + avColor(email) + '">' + ini(email) + '</span><div><b>' + esc(email) + '</b><div class="ol-mc-sub">outmail.lc 个人账户</div></div></div></div>' : '') + '</span></div>' +   /* V3.99z：头像能点，弹出账户卡片，"退出登录"回到登录页 */
+    return '<div class="ol' + (PT() ? (!items.length ? ' pt-list pt-empty' : OLREAD[selKey] ? ' pt-read' : ' pt-list') : '') + '"><div class="ol-top"><span class="ol-waffle">⋮⋮⋮</span><b>Outlook</b><div class="ol-search">🔍　搜索</div><span class="ol-tools">📅　🔔　⚙　❔</span><span class="ol-mew"><span class="ol-me" data-act="olme" title="账户管理器" style="background:' + avColor(email) + '">' + ini(email) + '</span>' + ((S.ui || {}).olme ? '<div class="ol-mecard"><div class="ol-mc-top"><span>outmail.lc</span>' + (IN[id] && IN[id][2] === '输' && C.forms[IN[id][0]] ? '<a data-go="' + IN[id][0] + '">退出登录</a>' : '') + '</div><div class="ol-mc-body"><span class="ol-me big" style="background:' + avColor(email) + '">' + ini(email) + '</span><div><b>' + esc(email) + '</b><div class="ol-mc-sub">outmail.lc 个人账户</div></div></div></div>' : '') + '</span></div>' +
       '<div class="ol-cmd"><span class="ol-newbtn' + (MAILFIX() ? '' : ' off') + '"' + (MAILFIX() ? '' : ' title="暂时无法发送"') + '>✉ 新邮件</span><span>删除</span><span>存档</span><span>移动到</span><span>标记为已读</span></div>' +
       '<div class="ol-svc ' + (MAILFIX() ? 'ok' : 'warn') + '">' + (MAILFIX() ? '✓ 发送功能已恢复。' : '⚠ 受全球服务故障影响，暂时无法发送邮件；收件和草稿不受影响，我们正在修复。') + '</div>' +
       '<div class="ol-mainrow"><div class="ol-rail"><span class="on">✉</span><span>📅</span><span>👥</span><span>☑</span></div>' +
@@ -943,12 +866,7 @@
       '<div class="ol-list"><div class="ol-tabs"><span class="on">重点</span><span>其他</span><span class="ol-filter">筛选 ▾</span></div>' + (items.length ? list : '<div class="ol-empty muted">这里什么也没有</div>') + '</div>' +
       '<div class="ol-reader">' + read + '</div></div></div>' + (sel !== lockAt && tail ? '<div class="ol-hint">（附件或加密内容在左侧列表的另一封邮件里）</div>' : '');
   }
-
-
-  /* ===== 澜城市公安局官网（照《柳林雨夜旧案》里政府网站的样子） ===== */
   const GOV_IDS = new Set(['GA0']);
-  /* ===== 宁川新闻网（海外存档）：2005—2012 年县级新闻网站——存档条、红色报头、蓝色导航、面包屑、正文＋右侧热点；相关新闻只列标题，点进去看 ===== */
-  /* 三页都是 pastweb.lc 在 2013-05-12 那次抓取存下的（旧闻页的"相关新闻"是网站按关键词实时列的，所以 2005 年的页面上有 2012 年那篇） */
   const NC_ARC = '20130512', NC_DAY = '2013年5月12日　星期日';
   const NC = {
     ZDN: { url: 'news.ningchuan.lc/2005-03/22/content_1873.htm', sec: '社会民生' },
@@ -1015,7 +933,6 @@
       '<div class="gov-cols"><div class="gov-box"><h3>警务要闻</h3>' + lead + '</div><div class="gov-box"><h3>警情通报</h3>' + jqList + '</div></div>' +
       '<div class="gov-cols"><div class="gov-box wide"><h3>通知公告</h3>' + notice + '</div>' + side + '</div>' + tail, '');
   }
-
   function contentHTML(id) {
     const t = D.text[id];
     const raw = t ? t.text : (N[id].notes || '');
@@ -1033,12 +950,10 @@
     const showTitle = !['weibo', 'mail', 'jwt', 'archive', 'forum'].includes(th) && ct && !first.includes(ct.slice(0, 8)) && !/^(GA0|C0|B0|CB|CBY|CSR|CSS|JZX|BAP|J2023|J05b|J0311)$/.test(id);
     return (showTitle ? '<h1 class="ptitle">' + esc(ct) + '</h1>' : '') + main + linksFoot(r.extra) + locksHTML(id) + switchHTML(id);
   }
-  // 登录后的页面上放"切换账号"
   function switchHTML(id) {
     const e = IN[id]; if (!e || e[2] !== '输' || !C.forms[e[0]]) return '';
     return '<div class="v2-switch"><a data-go="' + e[0] + '">切换账号 / 退出登录</a></div>';
   }
-  /* 页面上自带的小锁（日记、车辆查询、加密作业、压缩包、已删除邮件） */
   function locksHTML(id) {
     const es = (OUT[id] || []).filter(e => e[2] === '输' && C.locks[ek(e)]);
     return es.map(e => lockBox(e)).join('');
@@ -1057,10 +972,10 @@
     let h = '<div class="login ' + id.toLowerCase() + '"><h2>' + esc(F.title) + '</h2>';
     if (F.note) h += '<p class="muted">' + esc(F.note) + '</p>';
     if (F.remember) h += Object.entries(F.remember).map(([t, lab]) => '<div class="remember" data-remember="' + id + '>' + t + '">👤 ' + esc(lab) + '</div>').join('');
-    const fg = F.secq && (S.ui || {}).fgt === id;   /* V3.99i：忘记密码 → 密保问题（警务通） */
+    const fg = F.secq && (S.ui || {}).fgt === id;
     if (fg) { const fu = String((S.ui || {}).fgtU || ''), Q = F.secq[nz(fu)];
-      h += '<form class="form fgt-form" data-secq="' + id + '"><div class="fgt-h">找回密码</div>' + (Q ? '<input name="u" type="hidden" value="' + esc(fu) + '"><div class="fgt-id">警号　' + esc(fu) + '</div><p class="fgt-q"><span class="fgt-ql">密保问题（本人设置）</span>' + esc(Q.q) + '</p><input name="a" type="text" placeholder="密保答案" autocomplete="off"><button class="btn">验证</button>' : '<input name="u" type="text" placeholder="警号" autocomplete="off" value="' + esc(fu) + '"><button class="btn">下一步</button>') + '<div class="fgt-row"><div class="err" hidden></div><a class="fgt" data-act="fgtback:' + id + '">返回登录</a></div></form>'; }   /* V3.99j：提示（左）和「返回登录」（右）同一行 */
-    else h += '<form class="form" data-form="' + id + '">' + F.fields.map(([k, lab, type]) => '<input name="' + k + '" type="' + (type || 'text') + '" placeholder="' + esc(lab) + '" autocomplete="off"' + (F.prefill && F.prefill[k] ? ' value="' + esc(F.prefill[k]) + '"' : '') + '>').join('') + '<button class="btn">' + '登录' + '</button>' + (F.secq ? '<div class="fgt-row"><div class="err" hidden>' + esc(F.err) + '</div><a class="fgt" data-act="fgt:' + id + '">忘记密码？</a></div>' : '<div class="err" hidden>' + esc(F.err) + '</div>') + '</form>';   /* V3.99j：有密保的登录页，报错（左）和「忘记密码？」（右）同一行 */
+      h += '<form class="form fgt-form" data-secq="' + id + '"><div class="fgt-h">找回密码</div>' + (Q ? '<input name="u" type="hidden" value="' + esc(fu) + '"><div class="fgt-id">警号　' + esc(fu) + '</div><p class="fgt-q"><span class="fgt-ql">密保问题（本人设置）</span>' + esc(Q.q) + '</p><input name="a" type="text" placeholder="密保答案" autocomplete="off"><button class="btn">验证</button>' : '<input name="u" type="text" placeholder="警号" autocomplete="off" value="' + esc(fu) + '"><button class="btn">下一步</button>') + '<div class="fgt-row"><div class="err" hidden></div><a class="fgt" data-act="fgtback:' + id + '">返回登录</a></div></form>'; }
+    else h += '<form class="form" data-form="' + id + '">' + F.fields.map(([k, lab, type]) => '<input name="' + k + '" type="' + (type || 'text') + '" placeholder="' + esc(lab) + '" autocomplete="off"' + (F.prefill && F.prefill[k] ? ' value="' + esc(F.prefill[k]) + '"' : '') + '>').join('') + '<button class="btn">' + '登录' + '</button>' + (F.secq ? '<div class="fgt-row"><div class="err" hidden>' + esc(F.err) + '</div><a class="fgt" data-act="fgt:' + id + '">忘记密码？</a></div>' : '<div class="err" hidden>' + esc(F.err) + '</div>') + '</form>';
     if (opened.length) h += '<div class="v2-links v2-relog"><span>本机登录过：</span>' + opened.map(t => '<a class="lk" data-go="' + t + '">' + esc(short(t)) + '</a>').join('') + '</div>';
     return h + '</div>';
   }
@@ -1073,13 +988,11 @@
     const th = themeOf(k);
     return '<div class="rcard" data-go="' + k + '"><div class="rt">' + esc(title(k)) + '</div><div class="ru">' + esc((URLS[th] || URLS.plain)(k)) + '</div><div class="rs">' + esc(sn) + '…</div></div>';
   }
-  /* V3.99e：结局三的收尾——最后一句下面左右两样小东西：一叠报纸（点开是对折报纸的头版）｜一个打开的信封（点开是画的贺卡）；弹窗挂在 body 上，关掉回到结局页 */
-  function e3Illust(w, h, seed) {   /* 贺卡插画（画风一：暮色山坡），全部用 SVG 画：深蓝到紫粉的天、银河、从同一点射出的流星、地平线的粉云、三层山、长草的山坡、两个看流星的人 */
+  function e3Illust(w, h, seed) {
     const id = 'e3i' + (++E3UID); let xs = seed; const r = () => (xs = (xs * 9301 + 49297) % 233280) / 233280; const f = v => (+v).toFixed(1); const hz = h * .74;
     const grad = (gid, st) => '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' + st.map(([o, c]) => '<stop offset="' + o + '" stop-color="' + c + '"/>').join('') + '</linearGradient>';
     const blur = (fid, sd) => '<filter id="' + fid + '" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="' + sd + '"/></filter>';
     const ridge = (base, amp, fr, ph, pts) => { let d = 'M0 ' + h; for (let i = 0; i <= pts; i++) { const xx = i / pts * w, t = xx / w; const yy = base - amp * (.5 * Math.abs(Math.sin(t * fr + ph)) + .28 * Math.sin(t * fr * 2.3 + ph * 1.7) + .14 * Math.sin(t * fr * 5.3 + ph * .6) + .06 * Math.sin(t * fr * 11 + ph * 2.1)); d += ' L' + f(xx) + ' ' + f(yy); } return d + ' L' + w + ' ' + h + 'Z'; };
-    /* 流星 */
     const rad = [w * 1.05, -h * .12], heroA = Math.atan2(h * .6 - rad[1], w * .02 - rad[0]); const ms = [{ a: heroA, d1: w * .36, d2: w * 1.22, wd: 2.4, op: 1, c: '#e6f6ff', hero: true }]; const cols = ['#ffffff', '#d4f0ff', '#ffe4f2', '#e8e2ff'];
     for (let i = 0; i < 11; i++) { const an = heroA + (r() - .5) * 1.05, d1 = w * (.15 + r() * .7); ms.push({ a: an, d1, d2: d1 + w * (.08 + r() * .28), wd: .7 + r() * 1.3, op: .5 + r() * .5, c: cols[Math.floor(r() * cols.length)] }); }
     for (let i = 0; i < 8; i++) { const an = heroA + (r() - .5) * 1.36, d1 = w * (.1 + r() * .9); ms.push({ a: an, d1, d2: d1 + w * (.05 + r() * .12), wd: .5, op: .3, c: '#ffffff' }); }
@@ -1094,29 +1007,23 @@
     s += blur(id + 'b3', 1.6) + blur(id + 'b8', 5) + blur(id + 'b14', 12) + blur(id + 'b30', 26) + blur(id + 'cb', 2.2) + '<filter id="' + id + 'gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
     s += '<filter id="' + id + 'gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="' + seed + '" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .06"/></feComponentTransfer></filter>' + mdef + '</defs>';
     s += '<rect width="' + w + '" height="' + h + '" fill="url(#' + id + 'sky)"/>';
-    /* 银河：两层光带＋一条暗尘带 */
     const mx = w * .45, my = h * .3, mA = -32, ml = w * .95, mw = h * .07; s += '<g transform="rotate(' + mA + ' ' + mx + ' ' + my + ')"><ellipse cx="' + mx + '" cy="' + my + '" rx="' + ml + '" ry="' + mw * 1.8 + '" fill="#dfe6ff" opacity=".12" filter="url(#' + id + 'b30)"/><ellipse cx="' + mx + '" cy="' + my + '" rx="' + ml * .8 + '" ry="' + mw + '" fill="#dfe6ff" opacity=".2" filter="url(#' + id + 'b14)"/><ellipse cx="' + (mx + ml * .1) + '" cy="' + (my + mw * .15) + '" rx="' + ml * .55 + '" ry="' + mw * .22 + '" fill="#0b1546" opacity=".35" filter="url(#' + id + 'b8)"/></g>';
-    /* 星星 */
     let st = ''; const nS = Math.round(w * h / 480); for (let i = 0; i < nS; i++) { const cx = r() * w, cy = Math.pow(r(), 1.25) * hz, rr = .22 + Math.pow(r(), 3.2) * 1.4; st += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + rr.toFixed(2) + '" fill="#fff" opacity="' + (.25 + r() * .75).toFixed(2) + '"/>'; }
     const ca = mA * Math.PI / 180; for (let i = 0; i < nS * .6; i++) { const t = r() * 2 - 1, cx = mx + t * w * Math.cos(ca) + (r() - .5) * w * .12, cy = my + t * w * Math.sin(ca) + (r() - .5) * w * .12; if (cy > 0 && cy < hz) st += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + (.2 + r() * .55).toFixed(2) + '" fill="#fff" opacity="' + (.3 + r() * .6).toFixed(2) + '"/>'; }
     for (let i = 0; i < 6; i++) { const cx = r() * w, cy = r() * hz * .62, L = 5 + r() * 7; st += '<g opacity="' + (.6 + r() * .4).toFixed(2) + '" filter="url(#' + id + 'gl)"><line x1="' + f(cx - L) + '" y1="' + f(cy) + '" x2="' + f(cx + L) + '" y2="' + f(cy) + '" stroke="#fff" stroke-width=".55"/><line x1="' + f(cx) + '" y1="' + f(cy - L) + '" x2="' + f(cx) + '" y2="' + f(cy + L) + '" stroke="#fff" stroke-width=".55"/><circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="1.3" fill="#fff"/></g>'; }
     s += st + mg;
-    /* 高处几缕薄云、地平线一层被照成粉色的云 */
     for (let i = 0; i < 3; i++) { const cx = w * (.2 + r() * .6), cy = hz - h * (.16 + r() * .08); s += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(w * (.25 + r() * .15)) + '" ry="' + f(h * .006) + '" fill="#f2b9cf" opacity=".32" filter="url(#' + id + 'b3)" transform="rotate(' + (-4 + r() * 3).toFixed(1) + ' ' + f(cx) + ' ' + f(cy) + ')"/>'; }
     let cb = ''; for (let i = 0; i < 26; i++) { const cx = (i / 25) * w * 1.1 - w * .05 + (r() - .5) * 20, cy = hz - h * (.035 + r() * .04), rr = w * (.035 + r() * .05); cb += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '"/>'; }
     s += '<g fill="url(#' + id + 'cl)" opacity=".85" filter="url(#' + id + 'cb)">' + cb + '<rect x="0" y="' + f(hz - h * .04) + '" width="' + w + '" height="' + f(h * .06) + '"/></g>';
     let cf = ''; for (let i = 0; i < 14; i++) { const cx = r() * w, cy = hz - h * (.012 + r() * .02), rr = w * (.022 + r() * .03); cf += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '"/>'; }
     s += '<g fill="url(#' + id + 'cl2)" opacity=".7" filter="url(#' + id + 'cb)">' + cf + '</g>';
-    /* 三层山，越远越淡，中间有一层雾 */
     s += '<path d="' + ridge(hz + h * .01, h * .13, 3.1, 1.2, 120) + '" fill="url(#' + id + 'far)" opacity=".82"/><rect x="0" y="' + f(hz - h * .01) + '" width="' + w + '" height="' + f(h * .05) + '" fill="#f4c3cf" opacity=".18" filter="url(#' + id + 'b8)"/>';
     const midD = ridge(hz + h * .055, h * .085, 4.4, 2.4, 120); s += '<path d="' + midD + '" fill="url(#' + id + 'mid)"/><path d="' + midD + '" fill="none" stroke="#c9b8ff" stroke-opacity=".22" stroke-width="1"/>';
     s += '<path d="' + ridge(hz + h * .1, h * .045, 5.6, .8, 120) + '" fill="url(#' + id + 'near)"/>';
-    /* 近处的山坡：很薄的一条，边上长着草 */
     const gy = xx => h * .9 - h * .028 * Math.sin(xx / w * 3.2 + .4) - h * .012 * Math.sin(xx / w * 9 + 1.3);
     let top = ''; for (let i = 0; i <= 80; i++) { const xx = i / 80 * w; top += (i ? ' L' : 'M') + f(xx) + ' ' + f(gy(xx)); }
     let grass = ''; for (let xx = 0; xx < w; xx += 2.2) { const yy = gy(xx), hh = 2 + r() * 6, lean = (r() - .5) * 3; grass += 'M' + f(xx) + ' ' + f(yy + 1) + ' L' + f(xx + lean) + ' ' + f(yy - hh) + ' '; }
     s += '<path d="' + top + ' L' + w + ' ' + h + ' L0 ' + h + 'Z" fill="#0b0a24"/><path d="' + grass + '" stroke="#0b0a24" stroke-width="1.1" stroke-linecap="round"/><path d="' + top + '" fill="none" stroke="#b9a8ff" stroke-opacity=".25" stroke-width=".9"/>';
-    /* 两个人：一个扎马尾、围巾被风吹起来，抬手指着那颗流星；一个站在她旁边 */
     const person = (cx, g0, H, o) => { const u = H / 64, c = o.c; let g = '<g fill="' + c + '">';
       g += '<rect x="' + f(cx - 4.4 * u) + '" y="' + f(g0 - 21 * u) + '" width="' + f(3.6 * u) + '" height="' + f(21 * u) + '" rx="' + f(1.2 * u) + '"/><rect x="' + f(cx + .8 * u) + '" y="' + f(g0 - 21 * u) + '" width="' + f(3.6 * u) + '" height="' + f(21 * u) + '" rx="' + f(1.2 * u) + '"/>';
       g += '<path d="M' + f(cx - 7.2 * u) + ' ' + f(g0 - 45 * u) + ' Q' + f(cx) + ' ' + f(g0 - 48 * u) + ' ' + f(cx + 7.2 * u) + ' ' + f(g0 - 45 * u) + ' L' + f(cx + 10.5 * u) + ' ' + f(g0 - 18 * u) + ' Q' + f(cx) + ' ' + f(g0 - 15.5 * u) + ' ' + f(cx - 10.5 * u) + ' ' + f(g0 - 18 * u) + 'Z"/><circle cx="' + f(cx) + '" cy="' + f(g0 - 53 * u) + '" r="' + f(5.7 * u) + '"/>';
@@ -1151,7 +1058,7 @@
     e3Modal('e3-news', '<div class="e3-stack">' + under + '<div class="e3-p3d"><div class="e3-front"><div class="e3-mh">澜城晚报</div><div class="e3-meta"><span>' + esc(n.date || '') + '</span><span>' + esc(n.edition || '') + '</span></div>' +
       '<div class="e3-hdr"><h3>' + esc(n.title) + '</h3>' + (n.sub ? '<div class="e3-sub">' + esc(n.sub) + '</div>' : '') + '</div>' +
       '<div class="e3-cols"><div class="e3-ph" style="background-image:url(' + esc(n.photo || '') + ')"></div><div class="e3-tx">' + (n.body || []).map(t => '<p>' + esc(t) + '</p>').join('') + '</div></div><div class="e3-pc">' + esc(n.caption || '') + '</div></div><div class="e3-fold"></div></div></div>',
-      () => { const o = document.querySelector('.e3-obj[data-act="e3card"]'); if (o) { o.classList.remove('pulse'); void o.offsetWidth; o.classList.add('pulse'); } });   /* 关掉新闻，信封轻轻亮一下 */
+      () => { const o = document.querySelector('.e3-obj[data-act="e3card"]'); if (o) { o.classList.remove('pulse'); void o.offsetWidth; o.classList.add('pulse'); } });
   }
   function e3Card() {
     const c = (D.endings.E3 || {}).card; if (!c || document.querySelector('.e3-modal')) return;
@@ -1165,18 +1072,14 @@
       const book = m.querySelector('.e3-book'); book.addEventListener('click', () => book.classList.add('all'));
     }, env ? 420 : 0);
   }
-  function endingHTML(id, review) {
+  function endingHTML(id) {
     const e = D.endings[id];
-    /* V2.20：结局每句单独成段，换场的地方（空一行）多空一块；〔通报〕开头的一行画成"警情通报"框 */
     const endParas = t => String(t).replace(/\r/g, '').split(/\n\s*\n/).map(sc => sc.split('\n').map(x => x.trim()).filter(Boolean).map(ln => { const m = /^〔通报〕(.*)$/.exec(ln); return m ? '<div class="end-notice"><div class="nt">警情通报</div><p>' + esc(m[1]) + '</p></div>' : '<p>' + esc(ln) + '</p>'; }).join('')).join('<div class="end-gap"></div>');
     const e3 = id === 'E3' && !!e.news; let body = '<div class="end-body">' + endParas(e.text) + '</div>';
-    if (e3) { const li = body.lastIndexOf('<p>'); if (li >= 0) body = body.slice(0, li) + '<p class="e3-last"><i class="e3-met" aria-hidden="true"></i>' + body.slice(li + 3); }   /* V3.99：最后一句"……仿佛划过天边的流星"，滚到眼前时一颗流星划过 */
-    return '<div class="ending' + (e3 ? ' e3' : '') + '"><div class="end-tag">' + esc(N[id].name.split('：')[0]) + ((C.endKind || {})[id] ? '　' + esc(C.endKind[id]) : '') + (review ? '　·　审阅模式（不影响存档）' : '') + '</div><h1>' + esc(e.title) + '</h1>' + body + (e3 ? e3Extra(e) : '') +
-      (review ? '<div class="end-btns">' + ['E1', 'E2', 'E3'].filter(k => k !== id).map(k => '<a class="btn ghost" href="#/end/' + k + '">看' + esc(N[k].name.split('：')[0]) + '</a>').join('') + '</div>' + (id === 'E3' ? creditsHTML('end') : '') + '</div>' : '<div class="end-btns"><span class="btn" data-act="endback">回到电脑继续查</span><span class="btn ghost" data-act="reset">重新开始</span></div>' + (id === 'E3' ? creditsHTML('end') : '') + '</div>');   /* V2.21z6：结局三最下面的作者信息 */
+    if (e3) { const li = body.lastIndexOf('<p>'); if (li >= 0) body = body.slice(0, li) + '<p class="e3-last"><i class="e3-met" aria-hidden="true"></i>' + body.slice(li + 3); }
+    return '<div class="ending' + (e3 ? ' e3' : '') + '"><div class="end-tag">' + esc(N[id].name.split('：')[0]) + ((C.endKind || {})[id] ? '　' + esc(C.endKind[id]) : '')  + '</div><h1>' + esc(e.title) + '</h1>' + body + (e3 ? e3Extra(e) : '') +
+      ('<div class="end-btns"><span class="btn" data-act="endback">回到电脑继续查</span><span class="btn ghost" data-act="reset">重新开始</span></div>' + (id === 'E3' ? creditsHTML('end') : '') + '</div>');
   }
-
-  /* ---------- 特殊界面 ---------- */
-  /* 知乎问答：问题头（话题、标题、提问人、描述、关注／浏览）＋一条条回答（作者、时间、正文、赞同、评论） */
   function zhihuBody(id) {
     const t = D.text[id]; const r = richText(id, t ? t.text : '');
     const head = [], ans = []; let cur = null;
@@ -1198,7 +1101,6 @@
         (a.cm.length ? '<div class="zh-cms">' + a.cm.map(c => { const mm = /^([^：]{1,16})：/.exec(strip(c)); return '<div class="zh-cm">' + (mm ? '<b>' + esc(mm[1]) + '</b>' + c.slice(c.indexOf('：') + 1) : c) + '</div>'; }).join('') + '</div>' : '') + '</div>').join('') +
       '</div>' + linksFoot(r.extra);
   }
-  /* 同学录网站：班级页头（班名、成员、管理员）、标签（留言板／相册／通讯录，只有留言板）、置顶、留言一条一条 */
   function txlBody(id) {
     const t = D.text[id]; const r = richText(id, t ? t.text : '');
     const ls = r.html.split('\n').map(x => x.trim()).filter(Boolean);
@@ -1228,22 +1130,16 @@
     M1: id => contentHTML(id),
     B0: id => contentHTML(id)
   };
-
-  /* DeepSeek Harness：照着 DeepSeek Harness 的界面做——左侧会话列表，右侧对话、工具卡片、输入框
-   * 两个会话：DeepSeek（DeepSeek V4）和 Opus（Claude Opus 5.5 Max，不挂加速器会被封号提示挡住） */
   const SESS = {
     ds: { title: 'DeepSeek 会话', label: 'DeepSeek V4', claude: false, age: '2天' },
     opus: { title: 'Opus 会话', label: 'Claude Opus 5.5 Max', claude: true, age: '1天' }
   };
   function dsState() {
     if (!S.ds) S.ds = { cur: 'opus', order: ['opus', 'ds'], used: {}, hist: { ds: [], opus: [{ q: '帮我梳理一下数据结构期末复习的重点', t: '11/9 22:40', ban: true }] } };
-    /* 会话按最近使用排序：开局 Opus 在上面；用过 DeepSeek 会话它就排到上面；连上加速器，Opus 跳到最上面 */
     if (!S.ds.order) S.ds.order = S.vpn ? ['opus', 'ds'] : (S.ds.hist.ds.length ? ['ds', 'opus'] : ['opus', 'ds']);
     if (!S.ds.used) S.ds.used = {};
     return S.ds;
   }
-
-  /* 搜到的网页拿来做摘要：去掉导航、加粗词所在的句子，取开头两三句 */
   function pageGist(id, n) {
     const t = D.text[id]; const raw = t ? t.text : (N[id].notes || '');
     const lines = raw.split('\n').map(x => x.trim()).filter(x => x && !/\*\*/.test(x) && (x.match(/｜/g) || []).length < 2 && !/^[【［〔#@]/.test(x) && x.length > 6);
@@ -1251,8 +1147,8 @@
     return sents.slice(0, n || 2).join('');
   }
   const FISH = '我只是一条吃白饭的大肥鱼，搜索引擎都搜不到，你指望我也没用';
-  let EGG = null; const eggOf = k => { if (!EGG) { EGG = {}; ((C.eggs || {}).list || []).forEach(e => (e.words || []).forEach(w => { EGG[nz(w)] = e; })); } return EGG[k] || null; };   /* V3.99g：大模型搜索的彩蛋（不是线索） */
-  const FISH_LOCK = '啊哦，捞是捞上来了，可里面写了什么我看不到。大肥鱼也无能为力了……隔壁的 Claude 说不定能打开，去问问它吧。';   /* V3.89：只有 Opus 搜得到的词，DeepSeek 捞到了却打不开 */
+  let EGG = null; const eggOf = k => { if (!EGG) { EGG = {}; ((C.eggs || {}).list || []).forEach(e => (e.words || []).forEach(w => { EGG[nz(w)] = e; })); } return EGG[k] || null; };
+  const FISH_LOCK = '啊哦，捞是捞上来了，可里面写了什么我看不到。大肥鱼也无能为力了……隔壁的 Claude 说不定能打开，去问问它吧。';
   function dsThinking(q, kids, sid) {
     const sec = 8 + (q.length * 7 + kids.length * 5) % 27;
     const t = kids.length
@@ -1266,10 +1162,9 @@
       return '<div class="perr ban"><div class="ban-card"><div class="ban-logo"><span>✳</span>Claude</div><p>你好，</p><p>我们对与你的账户相关的可疑信号进行了内部调查，发现存在违反<u>使用政策</u>的行为。因此，我们已撤销你使用 Claude 的权限。</p><p>如需对此决定提出申诉，请用此账户<u>登录 claude.ai</u>，页面会带你进入申诉流程。你可以在<u>这里</u>了解申诉的详细说明。</p><p>此致</p><p>Anthropic 安全保障团队</p></div></div>';
     }
     const tool = (body, st) => '<div class="act">◎ 联网搜索 · <code>' + esc(q) + '</code></div><div class="tcard"><div class="tch"><span>联网搜索</span><span class="tok">' + st + '</span></div>' + body + '</div>';
-    /* 三人群那道冷笑话：问法五花八门，问题里同时有"雨"和"潮"就算搜到（只有这一题放宽） */
     const rid = /雨/.test(q) && /潮/.test(q) ? C.terms.ds['哪一种雨最潮'] : null;
     const hit = C.terms.ds[k] || rid || (s.claude ? C.terms.opus[k] : null);
-    if (!hit && !C.terms.opus[k]) { const egg = eggOf(k); if (egg) {   /* V3.99g：彩蛋——解谜用的搜索词优先；有网页的出卡片（新窗口打开真地址），纯好玩的不出联网搜索、直接回一句；DeepSeek 和 Claude 各一套说法 */
+    if (!hit && !C.terms.opus[k]) { const egg = eggOf(k); if (egg) {
       const line = '<div class="ansx"><p>' + esc(s.claude ? egg.claude : egg.ds) + '</p></div>';
       const cards = (egg.cards || []).map(c => ({ c, u: ((C.eggs || {}).urls || {})[c.u] })).filter(x => x.u);
       if (!cards.length) return line;
@@ -1280,7 +1175,6 @@
     const list = kids.map(id => { const tt = D.text[id]; const sn = (tt ? tt.text : '').replace(/\*\*|\^\^/g, '').replace(/\s+/g, ' ').slice(0, 64); return '<div class="xr" data-go="' + id + '"><div class="xt">' + esc(cleanTitle(id)) + '</div><div class="xu">' + esc((URLS[themeOf(id)] || URLS.plain)(id)) + '</div><div class="xs">' + esc(sn) + '…</div></div>'; }).join('');
     const site = id => esc((URLS[themeOf(id)] || URLS.plain)(id).split('/')[0]);
     const n = kids.length + ' 条结果';
-    /* 只给搜索结果，不复述网页（用户：冗余回复都删掉）；搜不到时 DeepSeek 只回那句大肥鱼 */
     if (!s.claude) {
       if (!kids.length) {
         const oh = C.terms.opus[k];
@@ -1324,15 +1218,12 @@
     return '<a class="wbs-user" data-go="' + k + '" href="#/p/' + k + '" target="_blank" rel="noopener">' + wbAv(nm, 'wbs-av') + '<div class="wbs-u"><b>' + esc(nm) + '</b>' + (intro ? '<small>' + esc(intro.length > 34 ? intro.slice(0, 34) + '…' : intro) + '</small>' : '') + (fans ? '<small>粉丝 ' + esc(fans) + '</small>' : '') + '</div><span class="wbs-go">查看主页 ›</span></a>';
   }
   function wbUsersHTML(hit) { const kids = (OUT[hit] || []).filter(e => e[2] === '点').map(e => e[1]); return '<div class="wbs-res">' + kids.map(wbUserCard).join('') + '</div>'; }
-  /* 微博搜索（V3.62）：能点开的微博都能按网名搜到（浏览操作，不算入口）；话题按名字搜，带不带 # 都行；只认完整网名，不做模糊搜索 */
   const nzMap = o => Object.fromEntries(Object.entries(o || {}).map(([n, k]) => [nz(n), k]));
-  /* 搜得到什么（V3.64）：设计好的搜索词（长河钓者、朵朵爸爸）→ 结果页；能点开的微博账号 → 主页；话题 → 话题页；都不是就是搜不到。搜索历史只记搜得到的名字 */
   function wbResolve(q) { const k1 = nz(q || ''), k0 = k1.replace(/^[@#＃]+|[#＃]+$/g, ''); if (!k0) return null;
     const tk = Object.keys((C.terms || {}).weibo || {}).find(n => nz(n) === k1 || nz(n) === k0); if (tk) return { kind: 'term', id: C.terms.weibo[tk], name: tk };
     const ak = Object.keys(C.wbAccounts || {}).find(n => nz(n) === k0); if (ak) return { kind: 'acc', id: C.wbAccounts[ak], name: ak };
     const tp = Object.keys(C.wbTopics || {}).find(n => nz(n) === k0); if (tp) return { kind: 'topic', id: C.wbTopics[tp], name: '#' + tp + '#' };
     return null; }
-  /* 微博搜索框里的词（V3.65）：电脑自己的浏览器里（整页模式）每个标签页各记各的（sessionStorage，刷新还在，别的标签页不受影响）；游戏桌面上的浏览器用存档里的 */
   const WBQ_KEY = 'yd2_wbq';
   const wbQ = () => { if (PAGE()) { try { return sessionStorage.getItem(WBQ_KEY) || ''; } catch (e) { return S.q.WBS || ''; } } return S.q.WBS || ''; };
   const setWbQ = q => { q = q || ''; clearDrafts('search:WBS|'); if (PAGE()) { try { if (q) sessionStorage.setItem(WBQ_KEY, q); else sessionStorage.removeItem(WBQ_KEY); return; } catch (e) {} } S.q.WBS = q; };
@@ -1340,7 +1231,7 @@
   function wbSearchHTML() {
     const q = wbQ();
     const hot = '<div class="wbs-box"><h4>🔥 微博热搜</h4><ol class="wbs-hot">' + WB_HOT.map(([t, tag], i) => '<li><i class="n' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</i><span>' + esc(t) + '</span>' + (tag ? '<em class="' + (tag === '热' ? 'hot' : 'new') + '">' + tag + '</em>' : '') + '</li>').join('') + '</ol></div>';
-    const hl = (S.wbHist || []).filter(t => wbResolve(t));   /* 老存档里搜不到的词不显示 */
+    const hl = (S.wbHist || []).filter(t => wbResolve(t));
     const hist = hl.length ? '<div class="wbs-box"><h4>🕘 搜索历史<span class="wbs-clr" data-act="wbhclr">清空</span></h4><div class="wbs-chips">' + hl.map(t => '<span class="wbs-chip" data-act="wbq:' + encodeURIComponent(t) + '">' + esc(t) + '</span>').join('') + '</div></div>' : '';
     let res = '';
     if (q) { const r = wbResolve(q); const hit = r && r.kind === 'term' ? r.id : null, acc = r && r.kind === 'acc' ? r.id : null, tp = r && r.kind === 'topic' ? r.id : null;
@@ -1349,10 +1240,8 @@
       else if (acc) res = tabs('u') + '<div class="wbs-res">' + wbUserCard(acc) + '</div>';
       else if (tp) res = tabs('t') + wbTopicCard(tp, r.name.replace(/#/g, ''));
       else res = '<div class="wbs-none"><b>抱歉，未找到「' + esc(q) + '」相关结果。</b><p class="muted">没有找到相关的微博用户或话题，换个词试试，或者看看大家都在搜什么。</p></div>' + hot; }
-    /* 专门的微博搜索页（V3.63）：Edge 收藏夹里的"微博"点开就是这里；搜索前是大搜索框、搜索历史、热搜榜 */
     return '<div class="wbs"><div class="wbs-top"><div class="wbs-logo" data-act="wbhome" title="回到微博搜索">微博<small>搜索</small></div><form class="wbs-form" data-search="WBS"><input name="q" value="' + esc(q) + '" placeholder="搜索微博用户、话题" autocomplete="off"><button class="btn">搜索</button></form></div>' + (q ? res : hist + hot) + '</div>';
   }
-  /* 收藏夹：微博（开局就有，点开是微博搜索页）、许禾自己的两个学校书签（只能校园网访问，点了提示连 VPN），加上玩家在游戏里收藏的网页 */
   const CAMPUS_MSG = '教务系统、图书馆电子资源仅限校园网访问。';
   const FAVNAME = { M0: 'Outlook – 登录' };
   const favName = id => FAVNAME[id] || short(id).replace(/^(微博|Outlook|博客|知文心理|员工系统|来访者中心|警务通)：/, '$1 – ');
@@ -1374,8 +1263,6 @@
       opts.map(o => '<label class="chk"><input type="checkbox" name="who" value="' + esc(o) + '"' + (sel.includes(o) ? ' checked' : '') + '> ' + esc(o) + '</label>').join('') +
       '<button class="btn">提交</button><div class="err" hidden></div></form><p class="muted">请如实填写。故意报假警须承担法律责任。</p></div>';
   }
-
-  /* ---------- 桌面（第一版的样子：图标、任务栏、程序窗口） ---------- */
   const WXSVG = s => '<svg viewBox="0 0 48 48" width="' + s + '" height="' + s + '" style="vertical-align:' + (s < 20 ? '-2px' : '0') + '"><rect width="48" height="48" rx="11" fill="#07C160"/><ellipse cx="20" cy="21" rx="12" ry="10" fill="#fff"/><path d="M13 29l-2 5 6-3z" fill="#fff"/><circle cx="16" cy="19" r="1.6" fill="#07C160"/><circle cx="24" cy="19" r="1.6" fill="#07C160"/><ellipse cx="31" cy="29" rx="10" ry="8.5" fill="#fff" stroke="#07C160" stroke-width="1.5"/><path d="M37 35l2 4-5-2z" fill="#fff"/><circle cx="28" cy="28" r="1.3" fill="#07C160"/><circle cx="34" cy="28" r="1.3" fill="#07C160"/></svg>';
   const APPS = {
     wx: { name: '微信', ic: WXSVG(14), big: WXSVG(44), pos: [150, 18] },
@@ -1389,9 +1276,8 @@
     return '<div class="desk">' + keys.map(k => '<div class="icon" data-open="' + k + '"><div class="ico">' + APPS[k].big + '</div>' + (k === 'wx' && wxAnyUnread() ? '<span class="ico-dot"></span>' : '') + '<div class="iname">' + esc(APPS[k].name) + '</div></div>').join('') + '</div>' +
       '<div class="taskbar"><span class="who">许禾的电脑</span><span class="tb-reset" data-act="reset" title="清空进度，从头开始">⟲ 重新开始</span><span class="tasks">' +
       U.order.map(k => '<span class="task' + (k === top ? ' on' : '') + (geo(k).min ? ' min' : '') + '" data-act="task:' + k + '">' + APPS[k].ic + (PT() ? '' : ' ' + esc(APPS[k].name)) + (k === 'wx' && wxAnyUnread() ? '<i class="tb-dot"></i>' : '') + '</span>').join('') +
-      '</span><span class="clock">' + (PT() ? '' : esc(D.meta.date) + '　') + esc(nowTime()) + (S.vpn ? (PT() ? '　🗼' : '　🗼 已连接') : '') + '</span></div>';   /* V2.22：竖版任务栏不写日期 */
+      '</span><span class="clock">' + (PT() ? '' : esc(D.meta.date) + '　') + esc(nowTime()) + (S.vpn ? (PT() ? '　🗼' : '　🗼 已连接') : '') + '</span></div>';
   }
-  /* Edge 窗口：标签栏、地址栏、网页 */
   function edgeWin() {
     const t = U.tabs[U.tab]; if (!t) return '';
     const id = t.id; const th = themeOf(id);
@@ -1442,11 +1328,8 @@
     };
     return H[th] || '';
   }
-
-  /* ---------- 路由与窗口 ---------- */
   if (!S.ui || !S.ui.pages) S.ui = { order: [], geo: {}, pages: { wx: 'W0', ds: 'H0', vpn: 'V0' }, tabs: [], tab: 0, tk: 0 };
   let U = S.ui;
-  /* 改版后老存档里可能还开着已经删掉的页面：读进来时清掉，免得一打开就白屏 */
   function sanitizeUI() {
     const PAGE0 = { wx: 'W0', ds: 'H0', vpn: 'V0' };
     if (!U.pages) U.pages = {};
@@ -1466,8 +1349,8 @@
   const syncCur = () => { const k = topApp(); cur = !k ? 'D1' : k === 'br' ? ((U.tabs[U.tab] || {}).id || 'D1') : U.pages[k]; };
   function focusApp(k) { U.order = U.order.filter(x => x !== k).concat(k); geo(k).min = false; }
   function go(id, mode) {
-    const listClick = WX_CLICK === id; WX_CLICK = null;   /* V3.97：是玩家在微信列表里点的，还是通知、提示替玩家打开的 */
-    clearDrafts('addr:');   /* V3.88：换页了，地址栏里没回车的半截网址不留 */
+    const listClick = WX_CLICK === id; WX_CLICK = null;
+    clearDrafts('addr:');
     if (!N[id]) return;
     if (!PAGE() && app.querySelector('.wwrap')) RENDER_SNAP = { m: snapScroll(), t: Date.now() };
     if (PAGE()) {
@@ -1481,17 +1364,18 @@
     if (!canOpen(id)) { toast('这个页面现在还打不开。'); return; }
     if (N[id].kind === 'ending') { S.endView = id; S.seen[id] = 1; save(); render(); return; }
     const k = appOf(id);
+    if (k === 'br' && !INLINE_BR && !BRWIN()) { openReal(id); return; }
     if (k === 'br') {
       mode = mode || 'new';
       if (mode === 'focus') { const i = U.tabs.findIndex(t => t.id === id); if (i >= 0) { U.tab = i; mode = 'none'; } else mode = 'new'; }
-      if (mode === 'new' || !U.tabs.length) {   /* 和浏览器一样：从哪个标签点开的，新标签就插在它右边；关掉新标签回到它 */
+      if (mode === 'new' || !U.tabs.length) {
         const op = U.order.includes('br') ? U.tabs[U.tab] : null; const tab = { id, back: [], fwd: [], k: ++U.tk, op: op ? op.k : 0 };
         if (op) { U.tabs.splice(U.tab + 1, 0, tab); U.tab++; } else { U.tabs.push(tab); U.tab = U.tabs.length - 1; }
       } else if (mode === 'same') { const t = U.tabs[U.tab]; if (t.id !== id) { t.back.push(t.id); t.fwd = []; t.id = id; } }
-    } else { if (k === 'wx' && listClick && U.pages.wx && U.pages.wx !== id) wxRead(U.pages.wx); U.pages[k] = id; }   /* V3.95／V3.97：玩家从一个对话点到别的对话，离开的那个算读过 */
+    } else { if (k === 'wx' && listClick && U.pages.wx && U.pages.wx !== id) wxRead(U.pages.wx); U.pages[k] = id; }
     focusApp(k);
-    if (k === 'wx' && !listClick) S.seen[id] = 1;   /* V3.97：通知、提示替玩家打开的对话只记"打开过"，不算读过，红点留着 */
-    else wxRead(id);   /* 玩家在列表里点开（或再点一下）这个对话：读过 */
+    if (k === 'wx' && !listClick) S.seen[id] = 1;
+    else wxRead(id);
     save(); syncCur();
     if (location.hash !== '#/' + id) history.replaceState(null, '', '#/' + id);
     render();
@@ -1513,7 +1397,7 @@
   }
   const tabIcon = id => id === 'EDGE' ? '<i class="edge-ico"></i>' : (TABICON[themeOf(id)] || '🌐');
   function renderPage() {
-    { const am = /^#\/p\/([^?]+)\?(?:.*&)?a=([^&]*)/.exec(location.hash); if (am) { const pid = decodeURIComponent(am[1]), key = decodeURIComponent(am[2]); (S.sel = S.sel || {})[pid] = /^\d+$/.test(key) ? +key : key; save(); history.replaceState(null, '', '#/p/' + am[1]); } }   /* V3.89：右键新标签页打开小破站的某篇文章：先翻到这篇，再把地址里的 ?a= 去掉 */
+    { const am = /^#\/p\/([^?]+)\?(?:.*&)?a=([^&]*)/.exec(location.hash); if (am) { const pid = decodeURIComponent(am[1]), key = decodeURIComponent(am[2]); (S.sel = S.sel || {})[pid] = /^\d+$/.test(key) ? +key : key; save(); history.replaceState(null, '', '#/p/' + am[1]); } }
     const id = pageId();
     if (!N[id] || appOf(id) !== 'br' || !canOpen(id)) { document.title = '无法访问此页面'; app.innerHTML = '<div class="pageonly"><div class="pg-missing"><h2>无法访问此页面</h2><p>这个网页现在还打不开。回到许禾的电脑上，先找到通往它的链接或搜索结果。</p></div></div>'; return; }
     if (!S.seen[id]) { S.seen[id] = 1; save(); }
@@ -1522,7 +1406,6 @@
     const bar = '<div class="pg-bar"><span class="pg-e"><i class="edge-ico"></i></span><form class="urlform pg-url" data-addr="1" data-for="p:' + esc(id) + '"><span class="lock">🔒</span><input name="u" class="url" value="' + esc(purl) + '" placeholder="在这里输入网址（游戏里的网址要在这里输，不要用浏览器上面的地址栏）" autocomplete="off" spellcheck="false"><button class="btn">前往</button></form>' + (id === 'EDGE' ? '' : favStar(id)) + '<a class="pg-favs" data-go="EDGE" title="收藏夹">' + listIcon + '收藏夹</a></div>';
     snapDrafts(app); app.innerHTML = '<div class="pageonly th-' + themeOf(id) + '">' + bar + pageHTML(id) + '</div>'; restoreDrafts(app);
   }
-  /* 重画前记下每个窗口里各滚动区域的位置；重画后如果还是同一页就放回去，换了页才回到顶部 */
   const SCROLLERS = '.bview, .ol-list, .ol-reader, .wx-body, #dsconv, .btab-list';
   function pageKeyOf(k) { return k === 'br' ? ((U.tabs[U.tab] || {}).id || '') : (U.pages[k] || ''); }
   function snapScroll() {
@@ -1533,7 +1416,7 @@
   function restoreScroll(m) {
     app.querySelectorAll('.wwrap').forEach(w => {
       const k = w.dataset.app; const pid = pageKeyOf(k);
-      restoreAny(w, (m.__any || {})[k + '|' + pid]);   /* 其余滚动区域先放回去；下面几种固定区域（聊天自动到底等）再按原来的规则处理 */
+      restoreAny(w, (m.__any || {})[k + '|' + pid]);
       w.querySelectorAll(SCROLLERS).forEach((el, i) => {
         const old = m[k + '|' + (el.classList.contains('btab-list') ? '' : pid) + '|' + i];
         const chat = el.classList.contains('wx-body') && !el.classList.contains('mj') || el.id === 'dsconv';
@@ -1544,17 +1427,12 @@
     const L = app.querySelector('.btab-list'); const on = L && L.querySelector('.btab.on');
     if (L && on) { const l = on.offsetLeft - L.offsetLeft, r = l + on.offsetWidth; if (l < L.scrollLeft) L.scrollLeft = Math.max(0, l - 8); else if (r > L.scrollLeft + L.clientWidth) L.scrollLeft = r - L.clientWidth + 8; }
   }
-  /* 其余能滚动的区域（邮件列表、聊天列表、博客后台……）：按"类名＋同类名里的第几个"认，同一页就放回原来的位置 */
   const SKIP_CLS = /^(on|top|max|min|sel|active|open)$/;
   const skey = el => (el.id ? '#' + el.id : el.tagName) + '.' + String(el.className && el.className.baseVal != null ? el.className.baseVal : el.className || '').trim().split(/\s+/).filter(c => c && !SKIP_CLS.test(c)).join('.');
   function snapAny(root) { const m = {}, cnt = {}; if (!root) return m; root.querySelectorAll('*').forEach(el => { const k = skey(el); const i = cnt[k] = (cnt[k] || 0) + 1; if (el.scrollTop || el.scrollLeft) m[k + '@' + i] = [el.scrollTop, el.scrollLeft]; }); return m; }
   function restoreAny(root, m) { if (!root || !m) return; const cnt = {}; root.querySelectorAll('*').forEach(el => { const k = skey(el); const i = cnt[k] = (cnt[k] || 0) + 1; const v = m[k + '@' + i]; if (v) { el.scrollTop = v[0]; el.scrollLeft = v[1]; } }); }
-  /* V3.88：①输入框里还没提交的内容，页面重画以后照样在——换窗口、切标签页、打开别的网页、别的标签页存档引起的重画都不丢；
-     只记在内存里（按 F5 刷新就清空，V3.89），提交成功就清掉；地址栏按"哪个标签页的哪一页"分开记
-     ②点加粗的词复制：先用各家浏览器都支持的老办法（选中一段隐藏文字再"复制"，http 地址也行），不行再用剪贴板接口（只有 https 和本机地址有）；
-     真的复制成功才说"已复制"，两种都不行就把这个词选中，请玩家按 Ctrl+C */
   const DRAFT_KEY = 'yd2.drafts';
-  const DRAFTS = {}; try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { }   /* V3.89：只记在内存里，按 F5 刷新就清空（和普通网页一样） */
+  const DRAFTS = {}; try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { }
   const saveDrafts = () => { };
   const draftable = el => !!(el && el.name && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|hidden|submit|button|file|image|reset)$/i.test(el.type || ''))));
   const formKeyOf = f => { const d = (f && f.dataset) || {}; return d.for ? 'addr:' + d.for : d.form ? 'form:' + d.form : d.lock ? 'lock:' + d.lock : d.search ? 'search:' + d.search : d.report ? 'report:' + d.report : ''; };
@@ -1573,7 +1451,6 @@
   }
   function clearDrafts(prefix) { let ch = false; for (const k of Object.keys(DRAFTS)) if (k.indexOf(prefix) === 0) { delete DRAFTS[k]; ch = true; } if (ch) saveDrafts(); }
   document.addEventListener('input', ev => { const el = ev.target; if (!draftable(el)) return; const k = draftKey(el); if (!k) return; if (el.value !== el.defaultValue) DRAFTS[k] = el.value; else delete DRAFTS[k]; saveDrafts(); }, true);
-  /* 提交：先清掉这个表单的记录；提交完如果还停在这个表单上（密码错了之类），再把框里现有的内容记回来 */
   document.addEventListener('submit', ev => { const f = ev.target; const fk = formKeyOf(f); if (!fk) return; clearDrafts(fk + '|'); SUBMITTING = f;
     setTimeout(() => { if (SUBMITTING === f) SUBMITTING = null; if (!f.isConnected) return; f.querySelectorAll('input, textarea').forEach(el => { if (!draftable(el)) return; const k = draftKey(el); if (k && el.value !== el.defaultValue) DRAFTS[k] = el.value; }); saveDrafts(); }, 0); }, true);
   function copyText(v, el) {
@@ -1590,22 +1467,19 @@
     copyFail(v, el);
   }
   function copyFail(v, el) { try { const r = document.createRange(); r.selectNodeContents(el); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) { } toast('这个浏览器不让网页直接复制。已经帮你选中「' + v + '」，按 Ctrl+C（苹果电脑按 ⌘C）复制。'); }
-  let PAGE_KEY = '';   /* 整页模式：上一次画的是哪一页（同一页重画才放回滚动位置） */
-  /* 画完以后补两样（V3.64）：①微博页面里的链接（评论人、@、搜索结果）补上真地址，右键能用浏览器自己的"在新标签页／新窗口中打开"，中键也行；左键照旧由游戏打开新标签页
-     ②所有密码框加一个小眼睛：点一下看明文，再点藏起来（方便核对有没有输错） */
+  let PAGE_KEY = '';
   const EYE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="pw-slash" d="M3 21 21 3" stroke="currentColor" stroke-width="1.8"/></svg>';
   function enhance(root) {
     root.querySelectorAll('.wb-layout a[data-go]:not([href]), .wbs a[data-go]:not([href])').forEach(a => { const id = a.getAttribute('data-go'); if (!N[id] || appOf(id) !== 'br') return; a.setAttribute('href', '#/p/' + encodeURIComponent(id)); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });
-    root.querySelectorAll('.blg a[data-go]:not([href])').forEach(a => { const id = a.getAttribute('data-go'); if (!N[id] || appOf(id) !== 'br') return; a.setAttribute('href', '#/p/' + encodeURIComponent(id)); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });   /* V3.89：小破站的"管理""首页"等 */
-    root.querySelectorAll('.blg a[data-act^="selgo:B2:"]:not([href]), .blg a[data-act^="sel:B2:"]:not([href])').forEach(a => { const k = a.getAttribute('data-act').split(':')[2]; a.setAttribute('href', '#/p/B2?a=' + encodeURIComponent(k)); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });   /* V3.89：小破站每篇文章（地址带 ?a=第几篇） */
-    root.querySelectorAll('.e3-last:not([data-io])').forEach(p => { p.dataset.io = '1'; if (!('IntersectionObserver' in window)) { p.classList.add('go'); return; } const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { p.classList.add('go'); io.disconnect(); } }, { threshold: 0.6 }); io.observe(p); });   /* V3.99：结局三最后一句滚到眼前，流星划过一次 */
+    root.querySelectorAll('.blg a[data-go]:not([href])').forEach(a => { const id = a.getAttribute('data-go'); if (!N[id] || appOf(id) !== 'br') return; a.setAttribute('href', '#/p/' + encodeURIComponent(id)); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });
+    root.querySelectorAll('.blg a[data-act^="selgo:B2:"]:not([href]), .blg a[data-act^="sel:B2:"]:not([href])').forEach(a => { const k = a.getAttribute('data-act').split(':')[2]; a.setAttribute('href', '#/p/B2?a=' + encodeURIComponent(k)); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });
+    root.querySelectorAll('.e3-last:not([data-io])').forEach(p => { p.dataset.io = '1'; if (!('IntersectionObserver' in window)) { p.classList.add('go'); return; } const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { p.classList.add('go'); io.disconnect(); } }, { threshold: 0.6 }); io.observe(p); });
     root.querySelectorAll('input[type="password"]:not([data-eye])').forEach(i => { i.setAttribute('data-eye', '1'); const w = document.createElement('span'); w.className = 'pw-wrap'; i.parentNode.insertBefore(w, i); w.appendChild(i); const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-eye'; b.title = '显示密码'; b.setAttribute('aria-label', '显示密码'); b.innerHTML = EYE; w.appendChild(b); });
   }
   let ENH = false; new MutationObserver(() => { if (ENH) return; ENH = true; queueMicrotask(() => { ENH = false; enhance(app); }); }).observe(app, { childList: true, subtree: true });
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.pw-eye'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const i = b.parentNode.querySelector('input'); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.title = show ? '隐藏密码' : '显示密码'; b.setAttribute('aria-label', b.title); i.focus(); }, true);
   let RENDER_SNAP = null;
   function render() {
-    if (REVIEW()) { const rid = location.hash.split('/').pop(); document.title = '审阅 · ' + D.endings[rid].title; app.innerHTML = endingHTML(rid, true); const en = app.querySelector('.ending'); if (en) en.scrollTop = 0; return; }
     if (PAGE()) { const same = PAGE_KEY === location.hash; const keep = same ? snapAny(app) : null; renderPage(); PAGE_KEY = location.hash; if (keep) restoreAny(app, keep); return; }
     document.title = '许禾的电脑 · 冬夜流星';
     if (!S.started) { app.innerHTML = introHTML(); return; }
@@ -1616,15 +1490,14 @@
       const g = geo(k); if (g.min) return ''; if (k === 'br' && !U.tabs.length) return '';
       const [x, y] = APPS[k].pos;
       const st = g.max ? '' : 'left:' + (g.x != null ? g.x : x) + 'px;top:' + (g.y != null ? g.y : y) + 'px;' + (g.w ? 'width:' + g.w + 'px;height:' + g.h + 'px;' : '');
-      return '<div class="wwrap' + (k === top ? ' top' : '') + (g.max ? ' max' : '') + '" data-app="' + k + '" style="' + st + 'z-index:' + (10 + z) + '">' + winHTML(k) + '<i class="wr-h" data-rs="se" title="拖动调整大小"></i>' + (k === 'wx' || k === 'ds' ? '<i class="wr-h nw" data-rs="nw"></i><i class="wr-h ne" data-rs="ne"></i><i class="wr-h sw" data-rs="sw"></i>' : '') + '</div>';   /* V2.21z7：微信、DeepSeek Harness 四个角都能拖 */
+      return '<div class="wwrap' + (k === top ? ' top' : '') + (g.max ? ' max' : '') + '" data-app="' + k + '" style="' + st + 'z-index:' + (10 + z) + '">' + winHTML(k) + '<i class="wr-h" data-rs="se" title="拖动调整大小"></i>' + (k === 'wx' || k === 'ds' ? '<i class="wr-h nw" data-rs="nw"></i><i class="wr-h ne" data-rs="ne"></i><i class="wr-h sw" data-rs="sw"></i>' : '') + '</div>';
     }).join('');
     const snap = (RENDER_SNAP && Date.now() - RENDER_SNAP.t < 300) ? RENDER_SNAP.m : snapScroll(); RENDER_SNAP = null;
     snapDrafts(app); app.innerHTML = desktop() + '<div class="wins">' + wins + '</div>';
     restoreScroll(snap); restoreDrafts(app);
   }
-  /* 拖动标题栏移动窗口，拖角改大小（V2.21z7：微信、DeepSeek Harness 四个角都能拖，别的窗口只有右下角），双击标题栏最大化 */
   document.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || PT()) return;   /* V2.22：竖版窗口占满整屏，不拖不改大小 */
+    if (e.button !== 0 || PT()) return;
     const tb = e.target.closest('.wwrap .titlebar'); const rs = e.target.closest('.wwrap > .wr-h');
     if (!tb && !rs) return; if (tb && e.target.closest('button,[data-act],[data-go],input,form')) return;
     const ww = e.target.closest('.wwrap'); if (!ww || ww.classList.contains('max')) return;
@@ -1632,7 +1505,7 @@
     const sx = e.clientX, sy = e.clientY, ox = r.left - area.left, oy = r.top - area.top, ow = r.width, oh = r.height; let moved = false;
     const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; if (!moved) return;
       if (tb) { ww.style.left = Math.max(120 - ow, Math.min(area.width - 120, ox + dx)) + 'px'; ww.style.top = Math.max(0, Math.min(area.height - 40, oy + dy)) + 'px'; }
-      else { const d = rs.getAttribute('data-rs') || 'se', MW = 440, MH = 300, R0 = ox + ow, B0 = oy + oh; let L = ox, T = oy, Rr = R0, Bb = B0;   /* V2.21z7：拖哪个角，哪个角跟着走，对角不动；最小 440×300，不拖出桌面 */
+      else { const d = rs.getAttribute('data-rs') || 'se', MW = 440, MH = 300, R0 = ox + ow, B0 = oy + oh; let L = ox, T = oy, Rr = R0, Bb = B0;
         if (d.includes('e')) Rr = Math.min(Math.max(area.width, R0), Math.max(ox + MW, R0 + dx)); if (d.includes('w')) L = Math.max(Math.min(0, ox), Math.min(R0 - MW, ox + dx));
         if (d.includes('s')) Bb = Math.min(Math.max(area.height, B0), Math.max(oy + MH, B0 + dy)); if (d.includes('n')) T = Math.max(0, Math.min(B0 - MH, oy + dy));
         ww.style.left = L + 'px'; ww.style.top = T + 'px'; ww.style.width = (Rr - L) + 'px'; ww.style.height = (Bb - T) + 'px'; } };
@@ -1641,7 +1514,6 @@
   });
   document.addEventListener('dblclick', e => { const tb = e.target.closest('.wwrap .titlebar'); if (!tb || e.target.closest('button') || PT()) return; const k = tb.closest('.wwrap').dataset.app; geo(k).max = !geo(k).max; save(); render(); });
   function introHTML() {
-    /* V2.20：开场整页一起出来——晚报标题、三人群两条消息的小卡片、几句叙述、一句加粗的问话，最后是"打开电脑"。config 里每行开头的〔报〕〔群〕〔陶雨〕〔系统〕〔问〕决定怎么画，没有标记的是叙述 */
     let clip = '', chat = '', nar = '';
     for (const ln of D.intro) {
       const m = /^〔(报|群|陶雨|系统|问)〕(.*)$/.exec(ln);
@@ -1655,8 +1527,6 @@
     }
     return '<div class="intro"><div class="intro-in"><div class="meteor"></div><h1>冬夜流星</h1>' + clip + (chat ? '<div class="intro-chat">' + chat + '</div>' : '') + '<div class="intro-nar">' + nar + '</div><span class="btn" data-act="start">打开电脑</span>' + creditsHTML('intro') + '</div></div>';
   }
-
-  /* V2.21u（用户）：点开的大图能继续放大——滚轮放大缩小（以鼠标为中心，触控板双指也行）、放大后按住拖动、右上角＋－还原×、双击放大／还原、Esc 关；点黑色空白处关（拖动松手不关），后面的页面不跟着滚 */
   function openZoom(src) {
     const old = document.querySelector('.ph-lightbox'); if (old) old.remove();
     const lb = document.createElement('div'); lb.className = 'ph-lightbox';
@@ -1678,50 +1548,46 @@
     lb.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest && e.target.closest('[data-z]'); if (b) { const z = b.getAttribute('data-z'); if (z === 'close') close(); else if (z === 'in') mid(1.4); else if (z === 'out') mid(1 / 1.4); else zoomTo(1); return; } if (e.target === lb && !moved) close(); moved = false; });
     apply();
   }
-  /* V2.21z6（用户）：开场页、结局三最下面的作者信息——照《重勘：柳林雨夜旧案》开场页：提示（开场页）／感谢游玩（结局三）、小红书关注卡片、同一作者的其他作品、声明小字 */
   function creditsHTML(where) { const c = C.credits; if (!c) return ''; const U = (C.eggs || {}).urls || {}; const end = where === 'end';
     return '<div class="cr-foot' + (end ? ' end' : '') + '">' + (end ? '<p class="cr-thanks">' + esc(c.thanks) + '</p>' : '<p class="cr-hint">' + esc(c.hint) + '</p>')
-      + (c.home && U[c.home.u] ? '<a class="cr-home" href="' + esc(U[c.home.u]) + '" target="_blank" rel="noopener" style="background-image:url(' + esc(c.home.img) + ');--home-img:url(' + esc(new URL(c.home.img, location.href).href) + ')"><span class="cr-home-in"><b>' + esc(c.home.title) + '</b><span>' + esc(c.home.text) + '</span><i>' + esc(c.home.btn) + '</i></span></a>' : '')   /* V2.23：作品集横幅 */
+      + (c.home && U[c.home.u] ? '<a class="cr-home" href="' + esc(U[c.home.u]) + '" target="_blank" rel="noopener" style="background-image:url(' + esc(c.home.img) + ');--home-img:url(' + esc(new URL(c.home.img, location.href).href) + ')"><span class="cr-home-in"><b>' + esc(c.home.title) + '</b><span>' + esc(c.home.text) + '</span><i>' + esc(c.home.btn) + '</i></span></a>' : '')
 + '<section class="cr-card"><img class="cr-qr" src="' + esc(c.qr) + '" alt="小熊饼干的小红书二维码"><div class="cr-who"><p class="cr-by">' + (c.avatar ? '<img class="cr-av" src="' + esc(c.avatar) + '" alt="">' : '') + esc(c.followTitle) + '</p><p class="cr-txt">' + esc(c.followText) + '</p><p class="cr-id">小红书号 <b>' + esc(c.xhsId) + '</b><button type="button" class="cr-copy" data-copy="' + esc(c.xhsId) + '">复制</button></p></div></section>'
             + '<p class="cr-fine">' + esc(c.fine) + '</p></div>'; }
-  /* ---------- 交互 ---------- */
   document.addEventListener('click', ev => {
     const zi = ev.target.closest && ev.target.closest('img[data-zoom]');
     if (zi) { ev.preventDefault(); openZoom(zi.getAttribute('data-zoom')); return; }
     const t = ev.target;
-    const olClose = !!(S.ui && S.ui.olme && !(t.closest && t.closest('.ol-mew'))); if (olClose) S.ui.olme = false;   /* V3.99z：点账户卡片外面，卡片收起 */
-    { const wi = t.closest && t.closest('.wx-item[data-go]'); WX_CLICK = wi ? wi.getAttribute('data-go') : null; }   /* V3.97：点的是微信列表里的对话 */
-    /* 点到后面的窗口：先把它提到最前 */
+    const olClose = !!(S.ui && S.ui.olme && !(t.closest && t.closest('.ol-mew'))); if (olClose) S.ui.olme = false;
+    { const wi = t.closest && t.closest('.wx-item[data-go]'); WX_CLICK = wi ? wi.getAttribute('data-go') : null; }
     const ww = t.closest('.wwrap'); let refocus = false;
     if (ww && ww.dataset.app !== topApp()) { focusApp(ww.dataset.app); refocus = true; }
     const cp = t.closest('[data-copy]');
     if (cp) { const v = cp.getAttribute('data-copy'); copyText(v, cp); if (refocus) { save(); render(); } return; }
-    const bl = t.closest('.brq-lk'); if (bl) { if (bl.classList.contains('on')) { const i = document.querySelector('.brq-form input'); if (i) i.focus(); } else if (!bl.classList.contains('open')) brqShake(); return; }   /* V2.21z10 */
+    const bl = t.closest('.brq-lk'); if (bl) { if (bl.classList.contains('on')) { const i = document.querySelector('.brq-form input'); if (i) i.focus(); } else if (!bl.classList.contains('open')) brqShake(); return; }
     const rem = t.closest('[data-remember]');
     if (rem) { const k = rem.getAttribute('data-remember'); S.solved[k] = 1; save(); go(k.split('>')[1], 'same'); return; }
     const op = t.closest('[data-open]');
-    if (op) { const k = op.getAttribute('data-open'); if (k === 'br') { openReal('EDGE'); return; }   /* 桌面上的 Edge：在电脑自己的浏览器里新开窗口，顶上保留游戏内的地址栏 */ if (k !== 'br') S.seen[U.pages[k]] = 1; focusApp(k); save(); syncCur(); render(); checkTriggers(); return; }
+    if (op) { const k = op.getAttribute('data-open'); if (k === 'br') { openReal('EDGE'); return; }    if (k !== 'br') S.seen[U.pages[k]] = 1; focusApp(k); save(); syncCur(); render(); checkTriggers(); return; }
     const g = t.closest('[data-go]');
     if (g) {
       ev.preventDefault();
       const to = g.getAttribute('data-go'); if (g.closest('.ol-mecard') && S.ui) S.ui.olme = false;
       if (to === 'D1') { if (S.endView) S.endView = null; go('D1'); return; }
-      /* 网页里点开的链接一律开新标签；登录页的"切换账号"、站头的"返回首页"留在当前标签 */
       const from = ww ? ww.dataset.app : '';
       if (PAGE()) { go(to, g.closest('.edge-fav, .pg-bar, .sh, .sys-bar, .v2-switch, .v2-relog, .ol-mecard, .adm2 .spl-side, .ck-nav, .ck-brand, .ck-crumb, .ch-btn, .ck-sc-btn, .ch-foot, .qc-top, .qc-menu, .qc-main > p.small, .nc-back') ? 'same' : 'new'); return; }
-      if ((from === 'ds' || from === 'wx' || from === 'vpn') && appOf(to) === 'br') {   /* 微信、DeepSeek、灯塔里点开的网页，一律在电脑自己的浏览器里新开窗口（和桌面上的 Edge 一样） */ if (!canOpen(to)) { toast('这个页面现在还打不开。'); return; } openReal(to); if (refocus) { save(); render(); } return; }
+      if ((from === 'ds' || from === 'wx' || from === 'vpn') && appOf(to) === 'br') {    if (!canOpen(to)) { toast('这个页面现在还打不开。'); return; } openReal(to); if (refocus) { save(); render(); } return; }
       const mode = (appOf(to) === 'br' && from === 'br' && g.closest('.edge-fav, .sh, .sys-bar, .v2-switch, .v2-relog, .ol-mecard, .adm2 .spl-side, .ck-nav, .ck-brand, .ck-crumb, .ch-btn, .ck-sc-btn, .ch-foot, .qc-top, .qc-menu, .qc-main > p.small, .nc-back')) ? 'same' : 'new';
       go(to, mode); return;
     }
     const a = t.closest('[data-act]');
     if (!a) { if (refocus || olClose) { save(); syncCur(); render(); } return; }
     const act = a.getAttribute('data-act');
-    if (a.tagName === 'A' && a.getAttribute('href')) ev.preventDefault();   /* V3.89：带真地址的链接，左键由游戏处理，不让浏览器再开一次 */
+    if (a.tagName === 'A' && a.getAttribute('href')) ev.preventDefault();
     if (act === 'start') { S.started = true; save(); render(); }
     else if (act === 'endback') { S.endView = null; save(); syncCur(); render(); }
-    else if (act.startsWith('fgt:')) { const fid = act.slice(4); const lf = document.querySelector('form[data-form="' + fid + '"] [name="u"]'); S.ui = S.ui || {}; S.ui.fgt = fid; S.ui.fgtU = lf ? lf.value.trim() : ''; save(); render(); }   /* V3.99i：忘记密码（警号从登录框带过去） */
+    else if (act.startsWith('fgt:')) { const fid = act.slice(4); const lf = document.querySelector('form[data-form="' + fid + '"] [name="u"]'); S.ui = S.ui || {}; S.ui.fgt = fid; S.ui.fgtU = lf ? lf.value.trim() : ''; save(); render(); }
     else if (act.startsWith('fgtback:')) { S.ui = S.ui || {}; S.ui.fgt = ''; save(); render(); }
-    else if (act === 'olme') { S.ui = S.ui || {}; S.ui.olme = !S.ui.olme; save(); render(); }   /* V3.99z：点头像开关账户卡片 */
+    else if (act === 'olme') { S.ui = S.ui || {}; S.ui.olme = !S.ui.olme; save(); render(); }
     else if (act === 'reset') { if (confirm('重新开始？所有进度都会清空。')) { localStorage.removeItem(KEY); S = def(); S.ui = { order: [], geo: {}, pages: { wx: 'W0', ds: 'H0', vpn: 'V0' }, tabs: [], tab: 0, tk: 0 }; U = S.ui; cur = 'D1'; render(); } }
     else if (act.startsWith('wmin:')) { geo(act.slice(5)).min = true; save(); syncCur(); render(); }
     else if (act.startsWith('wmax:')) { const k = act.slice(5); geo(k).max = !geo(k).max; focusApp(k); save(); render(); }
@@ -1733,25 +1599,25 @@
     else if (act === 'bback') { const tt = U.tabs[U.tab]; if (tt && tt.back.length) { (tt.fwd = tt.fwd || []).push(tt.id); tt.id = tt.back.pop(); save(); syncCur(); render(); } }
     else if (act === 'bfwd') { const tt = U.tabs[U.tab]; if (tt && (tt.fwd || []).length) { tt.back.push(tt.id); tt.id = tt.fwd.pop(); save(); syncCur(); render(); } }
     else if (act === 'brefresh') render();
-    else if (act === 'install') { if (!S.vpnInstalled) { S.vpnInstalled = true; save(); render(); if (PAGE()) toast('已经装好了。\n请回到“许禾的电脑”标签页打开它。', '灯塔加速器'); else go('V0');   /* V3.99n：网页标签切不回许禾的电脑，只给一句提示，不能点 */ } }   /* V3.99m：装好以后按钮变成"已安装"、不能再点；在网页标签里点的，右下角给"回桌面查看" */
+    else if (act === 'install') { if (!S.vpnInstalled) { S.vpnInstalled = true; save(); render(); if (PAGE()) toast('已经装好了。\n请回到“许禾的电脑”标签页打开它。', '灯塔加速器'); else go('V0');    } }
     else if (act === 'vpn') { S.vpn = !S.vpn; if (S.vpn) { const st = dsState(); st.order = ['opus'].concat(st.order.filter(x => x !== 'opus')); st.used.opus = 1; } save(); render(); toast(S.vpn ? '灯塔加速器：已连接。' : '灯塔加速器：已断开。'); }
     else if (act.startsWith('ds:')) { dsState().cur = act.slice(3); save(); render(); }
-    else if (act === 'wbopen') { setWbQ(''); save(); go('WBS', 'same'); }   /* 收藏夹里的"微博"：永远是空白的搜索页（下面有搜索历史） */
-    else if (act === 'wbhome') { setWbQ(''); save(); const here = PAGE() ? pageId() : (U.tabs[U.tab] || {}).id; if (here === 'WBS') render(); else go('WBS', 'same'); }   /* 微博页头的"微博"和搜索框：当前标签页回到微博搜索页，搜索框清空 */
-    else if (act.startsWith('wbq:')) { const q = decodeURIComponent(act.slice(4)); setWbQ(q); S.wbHist = [q].concat((S.wbHist || []).filter(x => x !== q)).slice(0, 8); save(); go('WBS', 'same'); render(); }   /* 微博搜索历史：点标签再搜一次 */
+    else if (act === 'wbopen') { setWbQ(''); save(); go('WBS', 'same'); }
+    else if (act === 'wbhome') { setWbQ(''); save(); const here = PAGE() ? pageId() : (U.tabs[U.tab] || {}).id; if (here === 'WBS') render(); else go('WBS', 'same'); }
+    else if (act.startsWith('wbq:')) { const q = decodeURIComponent(act.slice(4)); setWbQ(q); S.wbHist = [q].concat((S.wbHist || []).filter(x => x !== q)).slice(0, 8); save(); go('WBS', 'same'); render(); }
     else if (act === 'wbhclr') { S.wbHist = []; save(); render(); }
-    else if (act.startsWith('olback:')) { OLREAD[act.slice(7)] = 0; render(); }   /* V2.22：竖版 Outlook 回到列表 */
-    else if (act.startsWith('mailsel:')) { const [, mid, mi, mk] = act.split(':'); (S.mailSel = S.mailSel || {})[mid] = +mi; if (PT()) OLREAD[mid] = 1; if (mk) (S.mailRead = S.mailRead || {})[decodeURIComponent(mk)] = 1;   /* 点开就算读过 */ save(); render(); document.querySelectorAll('.ol-reader').forEach(e => { e.scrollTop = 0; }); }   /* 换一封邮件：列表不动，阅读区从头看 */
-    else if (act.startsWith('mailfolder:')) { const [, mid, mf] = act.split(':'); (S.mailFolder = S.mailFolder || {})[mid] = mf; save(); render(); document.querySelectorAll('.ol-list, .ol-reader').forEach(e => { e.scrollTop = 0; }); }   /* 换文件夹：列表从头看 */
-    else if (act.startsWith('sel:')) { const [, pid, key] = act.split(':'); (S.sel = S.sel || {})[pid] = /^\d+$/.test(key) ? +key : key; save(); const here = PAGE() ? decodeURIComponent(location.hash.replace(/^#\/p\//, '')) : (U.tabs[U.tab] || {}).id; /* 整页模式看自己的地址，不看桌面上那个浏览器窗口 */ if (pid === 'BRL' && here !== 'BRL') go('BRL', 'same'); else render(); }
+    else if (act.startsWith('olback:')) { OLREAD[act.slice(7)] = 0; render(); }
+    else if (act.startsWith('mailsel:')) { const [, mid, mi, mk] = act.split(':'); (S.mailSel = S.mailSel || {})[mid] = +mi; if (PT()) OLREAD[mid] = 1; if (mk) (S.mailRead = S.mailRead || {})[decodeURIComponent(mk)] = 1;    save(); render(); document.querySelectorAll('.ol-reader').forEach(e => { e.scrollTop = 0; }); }
+    else if (act.startsWith('mailfolder:')) { const [, mid, mf] = act.split(':'); (S.mailFolder = S.mailFolder || {})[mid] = mf; save(); render(); document.querySelectorAll('.ol-list, .ol-reader').forEach(e => { e.scrollTop = 0; }); }
+    else if (act.startsWith('sel:')) { const [, pid, key] = act.split(':'); (S.sel = S.sel || {})[pid] = /^\d+$/.test(key) ? +key : key; save(); const here = PAGE() ? decodeURIComponent(location.hash.replace(/^#\/p\//, '')) : (U.tabs[U.tab] || {}).id;  if (pid === 'BRL' && here !== 'BRL') go('BRL', 'same'); else render(); }
     else if (act.startsWith('selgo:')) { const [, pid, key] = act.split(':'); (S.sel = S.sel || {})[pid] = key; save(); go(pid, 'same'); }
     else if (act.startsWith('blgnav:')) { const el = document.getElementById('blg-' + act.slice(7)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    else if (act.startsWith('fav:')) { const id = act.slice(4); S.favs = S.favs || []; const fi = S.favs.indexOf(id); if (fi >= 0) { S.favs.splice(fi, 1); toast('已从收藏夹中删除：' + favName(id), 'Microsoft Edge'); } else { S.favs.push(id); toast('已添加到收藏夹：' + favName(id), 'Microsoft Edge'); } save(); if (PAGE()) renderPage(); else render(); }   /* V3.80：再点一下取消收藏 */
-    else if (act === 'e3news') e3News();   /* V3.99：结局三的剪报 */
-    else if (act === 'e3card') e3Card();   /* V3.99：结局三的贺卡 */
+    else if (act.startsWith('fav:')) { const id = act.slice(4); S.favs = S.favs || []; const fi = S.favs.indexOf(id); if (fi >= 0) { S.favs.splice(fi, 1); toast('已从收藏夹中删除：' + favName(id), 'Microsoft Edge'); } else { S.favs.push(id); toast('已添加到收藏夹：' + favName(id), 'Microsoft Edge'); } save(); if (PAGE()) renderPage(); else render(); }
+    else if (act === 'e3news') e3News();
+    else if (act === 'e3card') e3Card();
     else if (act === 'campus') toast(CAMPUS_MSG, '无法访问此页面');
     else if (act === 'wmsend') { if (wmMine() && !wmTyping) { S.wm = (S.wm || 0) + 1; save(); render(); wmPump(); } }
-    else if (act === 'm1dsend') { if (MAILFIX() && S.solved['M1>M1d'] && !S.m1dSent) { S.m1dSent = nowTime(); S.m1dFocus = 1; S.mailFolder = Object.assign({}, S.mailFolder, { M1: '已发送' }); save(); render(); checkTriggers(); } }   /* 把那封信发出去：挪到已发送，澜城公安服务号随即推送 */
+    else if (act === 'm1dsend') { if (MAILFIX() && S.solved['M1>M1d'] && !S.m1dSent) { S.m1dSent = nowTime(); S.m1dFocus = 1; S.mailFolder = Object.assign({}, S.mailFolder, { M1: '已发送' }); save(); render(); checkTriggers(); } }
     else if (refocus) { save(); syncCur(); render(); }
   });
   document.addEventListener('change', ev => {
@@ -1762,9 +1628,9 @@
     const f = ev.target; ev.preventDefault();
     const fd = k => (f.querySelector('[name="' + k + '"]') || {}).value || '';
     if (f.hasAttribute('data-addr')) {
-      const u = nz(fd('u')).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');   /* V2.5：带不带 www. 都认 */
+      const u = nz(fd('u')).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
       const hit = Object.entries(C.urls).find(([k]) => u === k || u.endsWith(k) || u.startsWith(k + '/'));
-      if (hit) { const e = IN[hit[1]]; S.solved[ek(e)] = 1; S.seen[e[0]] = 1; if (hit[1] === 'WBS') { const m = /[?&]q=([^&#]*)/.exec(fd('u')); setWbQ(m ? decodeURIComponent(m[1]) : ''); }   /* 地址栏进微博：带 ?q= 就搜这个词，不带就是空白搜索页 */ save(); go(hit[1], 'same'); }
+      if (hit) { const e = IN[hit[1]]; S.solved[ek(e)] = 1; S.seen[e[0]] = 1; if (hit[1] === 'WBS') { const m = /[?&]q=([^&#]*)/.exec(fd('u')); setWbQ(m ? decodeURIComponent(m[1]) : ''); }    save(); go(hit[1], 'same'); }
       else if (/lcu\.edu\.(lc|cn)/.test(u)) toast(CAMPUS_MSG, '无法访问此页面');
       else toast('无法访问此页面：' + fd('u'));
       return;
@@ -1772,62 +1638,60 @@
     if (f.hasAttribute('data-search')) {
       const where = f.getAttribute('data-search'); const q = fd('q').trim();
       if (where === 'H0') { if (!q) return; const st = dsState(); const sid = st.cur === 'opus' ? 'opus' : 'ds'; if (sid === 'opus' && !S.vpn) return; st.hist[sid].push({ q, t: '11/13 ' + nowTime(), ban: false }); st.order = [sid].concat(st.order.filter(x => x !== sid)); st.used[sid] = 1; save(); render(); checkTriggers(); return; }
-      if (where === 'WBS') setWbQ(q); else S.q[where] = q; if (where === 'WBS') { const r = wbResolve(q); if (r) S.wbHist = [r.name].concat((S.wbHist || []).filter(x => x !== r.name)).slice(0, 8); }   /* 搜不到的不进搜索历史 */ save(); render(); return;
+      if (where === 'WBS') setWbQ(q); else S.q[where] = q; if (where === 'WBS') { const r = wbResolve(q); if (r) S.wbHist = [r.name].concat((S.wbHist || []).filter(x => x !== r.name)).slice(0, 8); }    save(); render(); return;
     }
-    if (f.hasAttribute('data-secq')) {   /* V3.99i：密保问题 */
+    if (f.hasAttribute('data-secq')) {
       const id = f.getAttribute('data-secq'), F = C.forms[id], fu = fd('u').trim(), Q = (F.secq || {})[nz(fu)], er = f.querySelector('.err');
       if (!Q) { er.textContent = '这个警号没有设置密保问题。'; er.hidden = false; return; }
-      if (!f.querySelector('[name="a"]')) { S.ui = S.ui || {}; S.ui.fgtU = fu; save(); render(); return; }   /* 先填警号，下一步才出问题 */
+      if (!f.querySelector('[name="a"]')) { S.ui = S.ui || {}; S.ui.fgtU = fu; save(); render(); return; }
       const a = nz(fd('a'));
       if (Q.a.map(nz).includes(a)) { S.solved[id + '>' + Q.to] = 1; S.ui = S.ui || {}; S.ui.fgt = ''; save(); go(Q.to, 'same'); return; }
-      er.textContent = (Q.near || {})[a] || '答案不正确。'; er.hidden = false; return;   /* V3.99j：完全不对"答案不正确。"；原名"她现在不叫这个名字。" */
+      er.textContent = (Q.near || {})[a] || '答案不正确。'; er.hidden = false; return;
     }
     if (f.hasAttribute('data-form')) {
       const id = f.getAttribute('data-form'), F = C.forms[id];
       const hit = Object.entries(F.keys).find(([, ans]) => Object.entries(ans).every(([k, arr]) => arr.map(nz).includes(nz(fd(k)))));
       if (hit) { S.solved[id + '>' + hit[0]] = 1; save(); go(hit[0], 'same'); }
-      else { const er = f.querySelector('.err'); const hk = nz(fd('u')), need = (F.hintAfter || {})[hk]; const hf = (!need || (S.ends || {})[need]) ? (F.hintFor || {})[hk] : '';   /* V2.13b：有的账号（小破站的 zhengchanghe）要打出某个结局以后才给提示，免得第一层乱试名字就暴露 */ er.textContent = F.err + (hf ? ' ' + hf : ''); er.hidden = false; }   /* V3.99j：报错只说"用户名或密码错误。"，旁边就是「忘记密码？」 */
+      else { const er = f.querySelector('.err'); const hk = nz(fd('u')), need = (F.hintAfter || {})[hk]; const hf = (!need || (S.ends || {})[need]) ? (F.hintFor || {})[hk] : '';    er.textContent = F.err + (hf ? ' ' + hf : ''); er.hidden = false; }
       return;
     }
     if (f.hasAttribute('data-lock')) {
       const k = f.getAttribute('data-lock'), L = C.locks[k];
-      const dg = v => String(v || '').replace(/\D/g, '');   /* V3.99f：digits 的锁只比数字（20050320-2347、200503202347、2005-03-20 23:47 都算对） */
+      const dg = v => String(v || '').replace(/\D/g, '');
       const ok = L.qs.every((q, i) => L.digits ? q[1].map(dg).includes(dg(fd('q' + i))) : q[1].map(nz).includes(nz(fd('q' + i))));
       if (ok && k === 'M1>M1d') { S.solved[k] = 1; S.seen.M1d = 1; save(); render(); checkTriggers(); }
       else if (ok) { S.solved[k] = 1; save(); go(k.split('>')[1], /^(BRL|CBY|BRQ)>/.test(k) ? 'same' : 'new'); }
-      else if (k === 'BRL>BRQ' || k === 'BRQ>BRQ2') { LOCKMISS[k] = (LOCKMISS[k] || 0) + 1; render(); brqShake(); }   /* V2.21z10：最后一篇答错不出字 */
-      else { const er = f.querySelector('.err'); let msg = L.err || '答案不对。'; if (L.digits) { const v = dg(fd('q0')); if (L.near && L.near[v]) msg = L.near[v]; else if (L.len && v.length !== L.len) msg = L.lenErr || msg; } er.textContent = msg; er.hidden = false; }   /* V3.99f：特定的错答给专门的提示（只输日期→格式示例；12 小时制→按 24 小时制写） */
+      else if (k === 'BRL>BRQ' || k === 'BRQ>BRQ2') { LOCKMISS[k] = (LOCKMISS[k] || 0) + 1; render(); brqShake(); }
+      else { const er = f.querySelector('.err'); let msg = L.err || '答案不对。'; if (L.digits) { const v = dg(fd('q0')); if (L.near && L.near[v]) msg = L.near[v]; else if (L.len && v.length !== L.len) msg = L.lenErr || msg; } er.textContent = msg; er.hidden = false; }
       return;
     }
     if (f.hasAttribute('data-report')) {
       const R = C.report, RP = R.replies || {}; const sel = [...f.querySelectorAll('input[name=who]:checked')].map(x => x.value);
-      const post = !!TRIG.R3(), trio = ['余绍辉', '韩青', '沈知文'];   /* V3.99l：post＝那封信已经发出去（结局三时） */
+      const post = !!TRIG.R3(), trio = ['余绍辉', '韩青', '沈知文'];
       let end = null, msg = '';
       if (!sel.length) msg = RP.none || '请至少选择一名涉嫌人员。';
       else if (sel.length === 1 && sel[0] === '郑长河') end = 'E1';
-      else if (sel.length === 1 && sel[0] === '余绍辉') end = 'E2';   /* 结局三时只勾余绍辉也还是结局二 */
+      else if (sel.length === 1 && sel[0] === '余绍辉') end = 'E2';
       else if (sel.length === 3 && trio.every(n => sel.includes(n))) end = 'E3';
-      else if (post && sel.every(n => trio.includes(n))) msg = sel.includes('余绍辉') ? RP.oneMissing : RP.noPusher;   /* 部分对 */
-      else if (sel.length === 1) { const o = (RP.one || {})[sel[0]]; msg = Array.isArray(o) ? o[post ? 1 : 0] : o; }   /* 只勾一个错的人 */
-      else if (RP.pair && sel.length === RP.pair.names.length && RP.pair.names.every(n => sel.includes(n))) msg = RP.pair.text;   /* 正好罗成＋方慧 */
-      else msg = RP.many;   /* 两个及以上，不管含不含对的人 */
+      else if (post && sel.every(n => trio.includes(n))) msg = sel.includes('余绍辉') ? RP.oneMissing : RP.noPusher;
+      else if (sel.length === 1) { const o = (RP.one || {})[sel[0]]; msg = Array.isArray(o) ? o[post ? 1 : 0] : o; }
+      else if (RP.pair && sel.length === RP.pair.names.length && RP.pair.names.every(n => sel.includes(n))) msg = RP.pair.text;
+      else msg = RP.many;
       const err = f.querySelector('.err');
       if (!end) { err.textContent = msg || RP.fallback || '证据不足，警方未予立案。'; err.hidden = false; return; }
       S.ends[end] = 1; S.rsel = []; save(); go(end);
     }
   });
   document.addEventListener('keydown', ev => { const t = ev.target; if (t && t.tagName === 'TEXTAREA' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { const f = t.closest('form'); if (f) { ev.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } } });
-  /* 妈妈的对话：轮到许禾时按回车也能发 */
   document.addEventListener('keydown', ev => { if (ev.key !== 'Enter' || ev.isComposing || ev.shiftKey) return; const t = ev.target; if (t && /^(TEXTAREA|INPUT)$/.test(t.tagName)) return; const b = document.querySelector('.wx-send[data-act="wmsend"]'); if (b) { ev.preventDefault(); b.click(); } });
   document.addEventListener('wheel', ev => { const ts = ev.target.closest && ev.target.closest('.btab-list'); if (ts && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ts.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false });
-  window.addEventListener('hashchange', () => { if (REVIEW()) { render(); return; } if (PAGE()) { render(); const pg = document.querySelector('.pageonly'); if (pg) pg.scrollTop = 0; checkTriggers(); return; } const id = location.hash.replace(/^#\/?/, ''); if (id && id !== cur && N[id]) go(id, appOf(id) === 'br' ? 'focus' : undefined); else render(); });
-  /* 另一个标签页改了进度：读进来，保持滚动位置重画 */
+  window.addEventListener('hashchange', () => { if (PAGE()) { render(); const pg = document.querySelector('.pageonly'); if (pg) pg.scrollTop = 0; checkTriggers(); return; } const id = location.hash.replace(/^#\/?/, ''); if (id && N[id] && appOf(id) === 'br' && !INLINE_BR && !BRWIN()) { history.replaceState(null, '', location.pathname + location.search); syncCur(); render(); return; } if (id && id !== cur && N[id]) go(id, appOf(id) === 'br' ? 'focus' : undefined); else render(); });
   window.addEventListener('storage', e => {
     if (e.key !== KEY || !e.newValue || e.newValue === LAST_SAVED) return;
     LAST_SAVED = e.newValue;
-    const oldToasts = Object.assign({}, (S && S.toasts) || {});   /* 同步前已经弹过的通知 */
+    const oldToasts = Object.assign({}, (S && S.toasts) || {});
     let incoming; try { incoming = Object.assign(def(), JSON.parse(e.newValue)); } catch (err) { return; }
-    try { applyInPlace(S, merge3(BASE, jcopy(S), incoming)); } catch (err) { S = incoming; }   /* V2.21z：别的标签页存的档并进来，这个标签页还没存的改动留着 */
+    try { applyInPlace(S, merge3(BASE, jcopy(S), incoming)); } catch (err) { S = incoming; }
     BASE = jcopy(incoming);
     if (!S.ui || !S.ui.pages) S.ui = { order: [], geo: {}, pages: { wx: 'W0', ds: 'H0', vpn: 'V0' }, tabs: [], tab: 0, tk: 0 };
     U = S.ui;
@@ -1835,29 +1699,22 @@
     const keep = [...document.querySelectorAll('.pageonly, .bview, .wx-body, .conv')].map(el => [el.className, el.scrollTop]);
     render();
     keep.forEach(([cls, top]) => { const el = document.getElementsByClassName(cls.split(' ')[0])[0]; if (el) el.scrollTop = top; });
-    document.querySelectorAll('#v2-toasts .v2-toast[data-k]').forEach(t => { if ((S.toastDone || {})[t.getAttribute('data-k')]) t.remove(); });   /* V2.21z：关一处全关 */
+    document.querySelectorAll('#v2-toasts .v2-toast[data-k]').forEach(t => { if ((S.toastDone || {})[t.getAttribute('data-k')]) t.remove(); });
     if (!PAGE()) checkTriggers();
-    else if (document.visibilityState === 'visible') showToasts(Object.keys(S.toasts || {}).filter(k => !oldToasts[k]));   /* 网页标签（V3.69）：桌面标签页刚发出的通知，在玩家正看着的这个标签页也弹一下（只显示，不改存档；后台标签页不弹） */
+    else if (document.visibilityState === 'visible') showToasts(Object.keys(S.toasts || {}).filter(k => !oldToasts[k]));
   });
-
-  /* ---------- 内容更新提示：切回这个窗口时，服务器上的游戏内容如果已经改过，提示按 F5（不自动刷新，进度存在浏览器里不会丢） ---------- */
   let VER_TOLD = false;
   const checkVer = () => { if (VER_TOLD || !D.ver || document.hidden) return; fetch('js/v2/data-v2.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = /"ver":"([0-9a-f]+)"/.exec(t); if (m && m[1] !== D.ver && !VER_TOLD) { VER_TOLD = true; toast('游戏内容已经更新。按 F5 刷新后生效，进度不会丢。', '提示', 'RELOAD'); } }).catch(() => { }); };
   window.addEventListener('focus', checkVer); document.addEventListener('visibilitychange', checkVer); setInterval(checkVer, 120000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') showToasts(pendingToasts()); });   /* V2.21z2：切回来的标签页只补"8 秒内发出、还没有任何标签页弹过"的 */
-  /* ---------- 测试用 ---------- */
-  window.YD2GAME = { S: () => S, go: (id, m) => { if (id === 'D1') S.endView = null; go(id, m || (appOf(id) === 'br' ? 'new' : undefined)); }, canOpen, tabs: () => U.tabs.map(t => t.id), active: () => { syncCur(); return S.endView ? 'END' : cur; }, top: () => topApp(), solve: k => { S.solved[k] = 1; save(); }, see: k => { S.seen[k] = 1; save(); }, reset: () => { localStorage.removeItem(KEY); S = def(); BASE = jcopy(S); LAST_SAVED = ''; } };
-
-  /* V2.22（用户定）：竖版——页面宽 < 1024 且高 > 宽才用竖版，其余一律是现在的横版。只在这里判断：给 <html> 挂 pt 标记，竖版的样式都写成 html.pt 开头，程序里的新走法也只认 PT() */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') showToasts(pendingToasts()); });
   function ptCalc() { const w = window.innerWidth, h = window.innerHeight; return w < 1024 && h > w; }
-  function ptApply(redraw) { const p = ptCalc(); if (p === PT()) return; document.documentElement.classList.toggle('pt', p); if (redraw && !REVIEW() && (PAGE() || (S.started && !S.endView))) render(); }   /* 转屏、拉窗口时：桌面和网页标签重画；开场、结局只靠样式，不重画（免得读到一半跳回顶上） */
+  function ptApply(redraw) { const p = ptCalc(); if (p === PT()) return; document.documentElement.classList.toggle('pt', p); if (redraw && (PAGE() || (S.started && !S.endView))) render(); }
   ptApply(false);
   { let ptT = 0; window.addEventListener('resize', () => { clearTimeout(ptT); ptT = setTimeout(() => ptApply(true), 120); }); }
-  /* ---------- 启动 ---------- */
-  if (REVIEW()) { render(); return; }
   S.seen.D1 = 1;
-  if (PAGE()) { render(); checkTriggers(); setTimeout(() => showToasts(pendingToasts()), 80); return; }   /* V2.21z2：刚打开的网页标签只补"8 秒内发出、还没有任何标签页弹过"的（弹过的不再弹） */
+  if (PAGE()) { render(); checkTriggers(); setTimeout(() => showToasts(pendingToasts()), 80); return; }
   const start = location.hash.replace(/^#\/?/, '');
-  if (S.started && start && N[start] && start !== 'D1' && canOpen(start) && N[start].kind !== 'ending') go(start, appOf(start) === 'br' ? 'focus' : undefined);
+  if (start && N[start] && appOf(start) === 'br') history.replaceState(null, '', location.pathname + location.search);
+  if (S.started && start && N[start] && start !== 'D1' && appOf(start) !== 'br' && canOpen(start) && N[start].kind !== 'ending') go(start);
   else { syncCur(); render(); }
 })();

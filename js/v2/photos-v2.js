@@ -1,4 +1,3 @@
-/* 冬夜流星 v2：页面里"［图片：……］""【照片】……"的配图，用 SVG 画出来（按描述里的关键词选画法，卡片、文书上的字照描述写上去） */
 (function () {
   let SEQ = 0;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -10,8 +9,6 @@
   const wood = id => '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c79a6b"/><stop offset="1" stop-color="#9c6f45"/></linearGradient>';
   const woodBg = id => '<rect width="400" height="260" fill="url(#' + id + ')"/>' + [30, 78, 131, 170, 221].map((y, i) => '<path d="M0 ' + y + ' C120 ' + (y + 8) + ' 260 ' + (y - 6) + ' 400 ' + (y + 4) + '" stroke="#8a5f3a" stroke-opacity="' + (0.18 + i * 0.03) + '" fill="none"/>').join('');
   const vignette = id => '<radialGradient id="' + id + '" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".35"/></radialGradient>';
-
-  /* 老水塔和夜空 */
   function tower(d) {
     const k = ++SEQ, r = rnd(d.length * 7 + 3);
     const old = /旧照片/.test(d);
@@ -25,7 +22,6 @@
     const hills = '<path d="M0 220 C70 205 120 214 170 224 C230 236 290 210 400 218 L400 260 L0 260 Z" fill="#070d1a"/>';
     return svg('<rect width="400" height="260" fill="url(#sk' + k + ')"/>' + stars + '<circle cx="330" cy="48" r="13" fill="#f4efd8" opacity=".85"/><circle cx="336" cy="44" r="12" fill="#0d1a38"/>' + tw + hills + '<rect width="400" height="260" fill="url(#vg' + k + ')"/>' + (old ? '<rect width="400" height="260" fill="#c8a46a" opacity=".12"/><rect x="6" y="6" width="388" height="248" fill="none" stroke="#f3ead6" stroke-width="10" opacity=".9"/>' : ''), defs);
   }
-  /* 白色 SUV（正面），车头扎红绸，小女孩比剪刀手，车牌 */
   function suv(d) {
     const k = ++SEQ;
     const plate = (/[浙][A-Z]·?[0-9A-Z]{5}/.exec(d) || ['浙B·5K72X'])[0];
@@ -40,7 +36,6 @@
     const girl = '<g transform="translate(345 150)"><path d="M-14 52 L0 14 L14 52 Z" fill="#f29bb5"/><circle cx="0" cy="4" r="11" fill="#f3cfae"/><path d="M-11 2 Q0 -12 11 2 Q12 -6 0 -9 Q-12 -6 -11 2" fill="#3a2a22"/><circle cx="-4" cy="5" r="1.2" fill="#333"/><circle cx="4" cy="5" r="1.2" fill="#333"/><path d="M-3 9 Q0 12 3 9" stroke="#b5534f" fill="none"/><rect x="-1.5" y="8.2" width="3" height="2" fill="#fff"/><path d="M8 24 L22 6 M8 24 L26 12" stroke="#f3cfae" stroke-width="3" stroke-linecap="round"/><path d="M-8 24 L-14 40" stroke="#f3cfae" stroke-width="3" stroke-linecap="round"/><path d="M-6 52 V66 M6 52 V66" stroke="#f3cfae" stroke-width="3"/></g>';
     return svg('<rect width="400" height="260" fill="url(#bg' + k + ')"/><rect y="200" width="400" height="60" fill="#a9aeb1"/><path d="M0 200 H400" stroke="#8f9497"/>' + car + ribbon + girl, defs);
   }
-  /* 后巷的三级水泥台阶、啤酒瓶、烟头 */
   function alley(d) {
     const k = ++SEQ;
     const defs = '<radialGradient id="lt' + k + '" cx="30%" cy="0%" r="90%"><stop offset="0" stop-color="#f6d58c" stop-opacity=".55"/><stop offset=".6" stop-color="#f6d58c" stop-opacity="0"/></radialGradient>';
@@ -51,7 +46,6 @@
       '<g><rect x="232" y="168" width="13" height="4" rx="1.5" fill="#efe9dc"/><rect x="243" y="168" width="4" height="4" fill="#d9883a"/><rect x="270" y="194" width="12" height="4" rx="1.5" fill="#efe9dc" transform="rotate(25 276 196)"/></g>' +
       '<rect width="400" height="260" fill="url(#lt' + k + ')"/>', defs);
   }
-  /* 旧工牌 */
   function badge(d) {
     const k = ++SEQ;
     const name = (/姓名\s*([^\s，,。]+)/.exec(d) || [, '罗成'])[1], no = (/工号\s*([A-Z]-?\d+)/.exec(d) || [, ''])[1], dept = (/([^\s，,。]*营业所)/.exec(d) || [, ''])[1];
@@ -60,7 +54,6 @@
       '<rect x="168" y="116" width="64" height="76" fill="#dfe6ee" stroke="#b8c2cc"/><circle cx="200" cy="146" r="16" fill="#e8c4a0"/><path d="M184 140 Q200 122 216 140 Q214 132 200 129 Q186 132 184 140" fill="#2b2b2b"/><path d="M178 192 Q200 166 222 192 Z" fill="#3c5a80"/>' +
       T(200, 212, '姓名　' + name, { size: 13, anchor: 'middle', weight: 700 }) + (no ? T(200, 230, '工号　' + no, { size: 12, anchor: 'middle' }) : '') + (dept ? T(200, 246, dept, { size: 11, anchor: 'middle', fill: '#666' }) : '') + '</g>', wood('wd' + k));
   }
-  /* 文书照片：判决书、通知书、信访答复意见书 */
   function doc(d) {
     const k = ++SEQ;
     const title = /判决书/.test(d) ? ['澜城市城南区人民法院', '刑事附带民事判决书'] : /不予立案/.test(d) ? ['澜城市公安局江滨分局', '不予立案通知书'] : /信访/.test(d) ? ['澜城市公安局城南分局', '信访答复意见书'] : ['', /《([^》]+)》/.exec(d) ? /《([^》]+)》/.exec(d)[1] : '文书'];
@@ -79,7 +72,6 @@
     const dino = /恐龙/.test(d) ? '<g transform="translate(320 214)"><path d="M0 22 Q-4 2 14 -4 Q28 -10 34 -2 Q40 6 30 10 L40 22 Z" fill="#8fbf6a" stroke="#6f9a4f"/><path d="M6 -2 L10 -10 L14 -4 L18 -12 L22 -5 L26 -12 L28 -4" fill="#7aab57"/><circle cx="31" cy="0" r="1.6" fill="#333"/><path d="M8 22 V30 M24 22 V30" stroke="#6f9a4f" stroke-width="4"/></g>' : '';
     return svg(woodBg('wd' + k) + paper + dino, wood('wd' + k));
   }
-  /* 卡片：门缝里的邮箱卡片、淡绿色的预约卡 */
   function card(d) {
     const k = ++SEQ;
     const appt = /预约卡|就诊卡/.test(d);
@@ -95,7 +87,6 @@
       (appt ? T(170, 116, '来访者就诊卡', { size: 14, anchor: 'middle', weight: 700, fill: '#2f6b4a' }) + lines.map((l, i) => T(80, 140 + i * 20, l[0] + '　' + l[1], { size: 12.5, fill: '#234' })).join('') : T(170, 166, lines[0][1], { size: 13, anchor: 'middle', fill: '#222', font: "Consolas,'Courier New',monospace" })) + '</g>';
     return svg(woodBg('wd' + k) + prop + '<ellipse cx="174" cy="232" rx="120" ry="8" fill="#000" opacity=".12"/>' + cardG, wood('wd' + k));
   }
-  /* 蛋糕：小卡片上的字照描述写 */
   function cake(d) {
     const k = ++SEQ;
     const q = quoteOf(d) || '生日快乐';
@@ -106,13 +97,11 @@
       (straw ? '<g fill="#e23b4e"><path d="M170 132 Q178 118 186 132 Q178 144 170 132"/><path d="M200 128 Q208 114 216 128 Q208 140 200 128"/><path d="M230 132 Q238 118 246 132 Q238 144 230 132"/></g><g fill="#3e8f3e"><path d="M175 121 l3 -5 l3 5z M205 117 l3 -5 l3 5z M235 121 l3 -5 l3 5z"/></g>' : [150, 175, 200, 225, 250].map(x => '<circle cx="' + x + '" cy="134" r="7" fill="#fffdf7" stroke="#eadfcd"/>').join('')) +
       '<path d="M250 136 L262 60" stroke="#c9a37a" stroke-width="2"/><g transform="rotate(-6 262 52)"><rect x="214" y="30" width="96" height="40" rx="3" fill="#fff" stroke="#d7cfc2"/>' + T(262, 56, q, { size: 13, anchor: 'middle', fill: '#5a3e2b', font: "'KaiTi','STKaiti',serif" }) + '</g>');
   }
-  /* 一盘曲奇，边上一圈黑 */
   function cookies() {
     const k = ++SEQ; const r = rnd(42);
     let c = ''; for (let i = 0; i < 8; i++) { const x = 130 + (i % 4) * 46 + r() * 8, y = 110 + Math.floor(i / 4) * 52 + r() * 8; const burnt = i % 2 === 0; c += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="21" fill="' + (burnt ? '#3b2a1e' : '#d6a35f') + '"/><circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + (burnt ? 15 : 19) + '" fill="#d9a865"/>' + [0, 1, 2].map(j => '<circle cx="' + (x - 6 + j * 6).toFixed(0) + '" cy="' + (y - 4 + (j % 2) * 7).toFixed(0) + '" r="2.4" fill="#5a3a22"/>').join(''); }
     return svg('<rect width="400" height="260" fill="#e7ddd0"/><ellipse cx="200" cy="138" rx="150" ry="100" fill="#fbfbf9" stroke="#ddd5c8" stroke-width="4"/>' + c);
   }
-  /* 糖醋排骨（MJ 那张加女式旧表；XW 那张加米饭和筷子） */
   function ribs(d) {
     const k = ++SEQ; const r = rnd(7);
     let p = ''; for (let i = 0; i < 9; i++) { const x = 140 + (i % 3) * 40 + r() * 10, y = 100 + Math.floor(i / 3) * 34 + r() * 8, a = (r() * 60 - 30).toFixed(0); p += '<g transform="rotate(' + a + ' ' + x.toFixed(0) + ' ' + y.toFixed(0) + ')"><rect x="' + (x - 20).toFixed(0) + '" y="' + (y - 11).toFixed(0) + '" width="40" height="22" rx="10" fill="#8e2f1c"/><rect x="' + (x - 16).toFixed(0) + '" y="' + (y - 8).toFixed(0) + '" width="22" height="7" rx="3" fill="#c25a3a" opacity=".7"/><rect x="' + (x + 12).toFixed(0) + '" y="' + (y - 3).toFixed(0) + '" width="12" height="6" rx="3" fill="#efe3cf"/></g>'; }
@@ -138,7 +127,6 @@
     if (/预约卡|就诊卡|卡片/.test(d)) return card(d);
     return generic(d);
   }
-  /* 真实照片（用 RealVisXL 生成，线索文字按透视印在纸面上）：按描述里的关键词找对应的照片 */
   const PHOTOS = [
     [d => /灯塔/.test(d) && /蜡笔/.test(d), 'nn_lighthouse'],
     [d => /排骨/.test(d) && /表/.test(d), 'mj_ribs'], [d => /卡片/.test(d) && /奶茶/.test(d), 'mj_card'], [d => /判决书/.test(d), 'yw_judge'],
@@ -146,6 +134,6 @@
     [d => /信访/.test(d), 'xh_letter'], [d => /拿铁/.test(d), 'lmw_latte'], [d => /奶油蛋糕/.test(d), 'lcw_cake'],
     [d => /工牌/.test(d), 'lcw_badge'], [d => /水塔/.test(d), 'swz_tower']
   ];
-  function photoSrc(desc) { const d = String(desc || ''); const sc = /卷宗翻拍\s*(BRS\d)-(\d+)/.exec(d); if (sc) return 'img/photos/scan_' + sc[1].toLowerCase() + '_' + sc[2] + '.jpg';   /* V3.75：暗格卷宗的手机翻拍照片（先于下面的关键词，免得"判决书""信访"配到别的照片） */ const hit = PHOTOS.find(([f]) => f(d)); return hit ? 'img/photos/' + hit[1] + '.jpg' : ''; }
+  function photoSrc(desc) { const d = String(desc || ''); const sc = /卷宗翻拍\s*(BRS\d)-(\d+)/.exec(d); if (sc) return 'img/photos/scan_' + sc[1].toLowerCase() + '_' + sc[2] + '.jpg';    const hit = PHOTOS.find(([f]) => f(d)); return hit ? 'img/photos/' + hit[1] + '.jpg' : ''; }
   window.YD2PH = { photoSVG, photoSrc };
 })();
