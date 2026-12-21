@@ -26,7 +26,7 @@
   const save = () => { try { const raw = localStorage.getItem(KEY); if (raw && raw !== LAST_SAVED) { try { applyInPlace(S, merge3(BASE, jcopy(S), Object.assign(def(), JSON.parse(raw)))); } catch (e) { } } const j = JSON.stringify(S); BASE = JSON.parse(j); if (j === LAST_SAVED) return; LAST_SAVED = j; localStorage.setItem(KEY, j); } catch (e) { } };
   /* 整页模式：#/p/页面，在玩家自己的浏览器标签页里只显示这一个网页 */
   const PAGE = () => /^#\/p\//.test(location.hash);
-  const REVIEW = () => /^#\/end\/E[123]$/.test(location.hash);
+  const REVIEW = () => /^#\/end\/E[123]$/.test(location.hash) && /^(127\.0\.0\.1|localhost|192\.168\.\d+\.\d+)$/.test(location.hostname);   /* V2.33：审阅结局只在本机和局域网能用；线上（github.io）输 #/end/E1 不会直接看到结局 */
   const PT = () => document.documentElement.classList.contains('pt');   /* V2.22：竖版标记（只由下面的 ptApply 挂上、拿掉） */
   const OLREAD = {};   /* V2.22：竖版的 Outlook 正在读哪封（只在这个标签页里记，不进存档） */   /* 审阅结局：#/end/E1 等，直接看结局正文，不动存档 */
   const pageId = () => decodeURIComponent(location.hash.replace(/^#\/p\//, '').split(/[/?]/)[0]);
@@ -1653,7 +1653,7 @@
       else if (k === '系统') chat += '<div class="sys">' + esc(t) + '</div>';
       else nar += '<p class="q">' + esc(t) + '</p>';
     }
-    return '<div class="intro"><div class="intro-in"><div class="meteor"></div><h1>冬夜流星</h1>' + clip + (chat ? '<div class="intro-chat">' + chat + '</div>' : '') + '<div class="intro-nar">' + nar + '</div><span class="btn" data-act="start">打开电脑</span><p class="muted small">V3 · 试玩</p>' + creditsHTML('intro') + '</div></div>';
+    return '<div class="intro"><div class="intro-in"><div class="meteor"></div><h1>冬夜流星</h1>' + clip + (chat ? '<div class="intro-chat">' + chat + '</div>' : '') + '<div class="intro-nar">' + nar + '</div><span class="btn" data-act="start">打开电脑</span>' + creditsHTML('intro') + '</div></div>';
   }
 
   /* V2.21u（用户）：点开的大图能继续放大——滚轮放大缩小（以鼠标为中心，触控板双指也行）、放大后按住拖动、右上角＋－还原×、双击放大／还原、Esc 关；点黑色空白处关（拖动松手不关），后面的页面不跟着滚 */
