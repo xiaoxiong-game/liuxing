@@ -7,6 +7,13 @@
   const def = () => ({ started: false, seen: {}, solved: {}, vpn: false, vpnInstalled: false, sess: 'ds', sms: false, toasts: {}, ends: {}, recent: [], q: {}, rsel: [] });
   let S;
   try { S = Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = def(); }
+  // 作品统计：报告进入时是否已有存档；之后每次存档时，只上报新出现的「看过、解开、结局」编号。
+  try { window.bearStats && bearStats.init({ save: localStorage.getItem(KEY) !== null }); } catch (e) {}
+  const REP = new Set();
+  function rep0() { try { if (S.started) REP.add('start'); for (const k in S.seen) REP.add('s:' + k); for (const k in S.solved) REP.add('v:' + k); for (const k in S.ends) REP.add('e:' + k); } catch (e) {} }
+  function rep() { try { const b = window.bearStats; if (!b) return; if (S.started && !REP.has('start')) { REP.add('start'); b.p('start'); } for (const k in S.seen) if (!REP.has('s:' + k)) { REP.add('s:' + k); b.p('seen', k); } for (const k in S.solved) if (!REP.has('v:' + k)) { REP.add('v:' + k); b.p('solve', k); } for (const k in S.ends) if (!REP.has('e:' + k)) { REP.add('e:' + k); b.p('end', k); } } catch (e) {} }
+  const bss = s => { try { window.bearStats && bearStats.screen(s); } catch (e) {} };
+  rep0();
   let LAST_SAVED = '';
   const jcopy = v => JSON.parse(JSON.stringify(v));
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -16,7 +23,7 @@
   }
   function applyInPlace(dst, src) { for (const k of Object.keys(dst)) if (!(k in src)) delete dst[k]; for (const k of Object.keys(src)) { if (isObj(dst[k]) && isObj(src[k])) applyInPlace(dst[k], src[k]); else dst[k] = src[k]; } }
   let BASE = jcopy(S);
-  const save = () => { try { const raw = localStorage.getItem(KEY); if (raw && raw !== LAST_SAVED) { try { applyInPlace(S, merge3(BASE, jcopy(S), Object.assign(def(), JSON.parse(raw)))); } catch (e) { } } const j = JSON.stringify(S); BASE = JSON.parse(j); if (j === LAST_SAVED) return; LAST_SAVED = j; localStorage.setItem(KEY, j); } catch (e) { } };
+  const save = () => { try { const raw = localStorage.getItem(KEY); if (raw && raw !== LAST_SAVED) { try { applyInPlace(S, merge3(BASE, jcopy(S), Object.assign(def(), JSON.parse(raw)))); } catch (e) { } } const j = JSON.stringify(S); BASE = JSON.parse(j); if (j === LAST_SAVED) return; LAST_SAVED = j; localStorage.setItem(KEY, j); rep(); } catch (e) { } };
   const PAGE = () => /^#\/p\//.test(location.hash);
   let INLINE_BR = false; const BRWIN = () => !!document.querySelector('#app .wwrap[data-app="br"]');
   const PT = () => document.documentElement.classList.contains('pt');
@@ -1480,11 +1487,12 @@
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.pw-eye'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const i = b.parentNode.querySelector('input'); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.title = show ? '隐藏密码' : '显示密码'; b.setAttribute('aria-label', b.title); i.focus(); }, true);
   let RENDER_SNAP = null;
   function render() {
-    if (PAGE()) { const same = PAGE_KEY === location.hash; const keep = same ? snapAny(app) : null; renderPage(); PAGE_KEY = location.hash; if (keep) restoreAny(app, keep); return; }
+    if (PAGE()) { bss('p/' + pageId()); const same = PAGE_KEY === location.hash; const keep = same ? snapAny(app) : null; renderPage(); PAGE_KEY = location.hash; if (keep) restoreAny(app, keep); return; }
     document.title = '许禾的电脑 · 冬夜流星';
-    if (!S.started) { app.innerHTML = introHTML(); return; }
-    if (S.endView) { app.innerHTML = endingHTML(S.endView); return; }
+    if (!S.started) { bss('intro'); app.innerHTML = introHTML(); return; }
+    if (S.endView) { bss('end/' + S.endView); app.innerHTML = endingHTML(S.endView); return; }
     syncCur();
+    bss('w/' + cur);
     const top = topApp();
     const wins = U.order.map((k, z) => {
       const g = geo(k); if (g.min) return ''; if (k === 'br' && !U.tabs.length) return '';
@@ -1588,7 +1596,7 @@
     else if (act.startsWith('fgt:')) { const fid = act.slice(4); const lf = document.querySelector('form[data-form="' + fid + '"] [name="u"]'); S.ui = S.ui || {}; S.ui.fgt = fid; S.ui.fgtU = lf ? lf.value.trim() : ''; save(); render(); }
     else if (act.startsWith('fgtback:')) { S.ui = S.ui || {}; S.ui.fgt = ''; save(); render(); }
     else if (act === 'olme') { S.ui = S.ui || {}; S.ui.olme = !S.ui.olme; save(); render(); }
-    else if (act === 'reset') { if (confirm('重新开始？所有进度都会清空。')) { localStorage.removeItem(KEY); S = def(); S.ui = { order: [], geo: {}, pages: { wx: 'W0', ds: 'H0', vpn: 'V0' }, tabs: [], tab: 0, tk: 0 }; U = S.ui; cur = 'D1'; render(); } }
+    else if (act === 'reset') { if (confirm('重新开始？所有进度都会清空。')) { try { window.bearStats && bearStats.p('reset'); } catch (e) {} REP.clear(); localStorage.removeItem(KEY); S = def(); S.ui = { order: [], geo: {}, pages: { wx: 'W0', ds: 'H0', vpn: 'V0' }, tabs: [], tab: 0, tk: 0 }; U = S.ui; cur = 'D1'; render(); } }
     else if (act.startsWith('wmin:')) { geo(act.slice(5)).min = true; save(); syncCur(); render(); }
     else if (act.startsWith('wmax:')) { const k = act.slice(5); geo(k).max = !geo(k).max; focusApp(k); save(); render(); }
     else if (act.startsWith('wclose:')) { const k = act.slice(7); U.order = U.order.filter(x => x !== k); if (k === 'br') { U.tabs = []; U.tab = 0; } save(); syncCur(); render(); }
@@ -1693,6 +1701,7 @@
     let incoming; try { incoming = Object.assign(def(), JSON.parse(e.newValue)); } catch (err) { return; }
     try { applyInPlace(S, merge3(BASE, jcopy(S), incoming)); } catch (err) { S = incoming; }
     BASE = jcopy(incoming);
+    rep0();
     if (!S.ui || !S.ui.pages) S.ui = { order: [], geo: {}, pages: { wx: 'W0', ds: 'H0', vpn: 'V0' }, tabs: [], tab: 0, tk: 0 };
     U = S.ui;
     sanitizeUI();
